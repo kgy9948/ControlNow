@@ -1,0 +1,110 @@
+# ControlNow 영어 표 (한국어 → English)
+상태	Status
+버튼	Buttons
+스틱 · 트리거	Sticks & triggers
+매크로	Macros
+연동	Integrations
+게임 컨트롤러로 PC 조작	Control the PC with a game controller
+Xbox 컨트롤러(XInput)를 연결하면 바로 마우스 · 키보드처럼 씁니다. DualSense · 스위치 프로는 Steam Input 이나 DS4Windows 로 연결하세요.	Connect an Xbox controller (XInput) and use it as a mouse and keyboard right away. For DualSense or Switch Pro, use Steam Input or DS4Windows.
+지금	Now
+켜기	On
+ControlNow 켜기	ControlNow on
+컨트롤러의 가이드(Xbox) 버튼, 또는 Back + Start 를 1초 누르면 켜고 끕니다 (진동으로 알려 줌).	Press the Guide (Xbox) button, or hold Back + Start for 1 s, to turn it on or off (it vibrates).
+컨트롤러	Controller
+입력	Input
+연결된 컨트롤러가 없습니다	No controller connected
+{0}개 연결됨 · 배터리 {1}	{0} connected · battery {1}
+게임 중이라 멈춤 ({0})	Paused for a game ({0})
+꺼짐	Off
+게임 중 자동 멈춤	Pause during games
+게임에서는 컨트롤러가 게임에 그대로 가야 하므로, 맨 앞 창이 전체 화면 게임이면 ControlNow 가 잠시 멈춥니다.	In games the controller should go to the game, so ControlNow pauses while a full-screen game is in front.
+전체 화면 게임 · 아래 목록의 프로그램이 앞에 있으면 멈춤	Pause while a full-screen game or a program below is in front
+프로그램 이름	Program names
+쉼표로 구분 (예: eldenring, RocketLeague). 전체 화면이 아닌 게임을 넣으세요. 브라우저 · 동영상 전체 화면은 멈추지 않습니다.	Comma-separated (e.g. eldenring, RocketLeague). Add games that are not full screen. Full-screen browsers and videos don't pause.
+기본 배치	Default layout
+버튼 바꾸기	Change buttons
+버튼 배치	Button layout
+버튼마다 할 일을 고릅니다. 마우스 버튼 · 키는 누르는 동안 눌린 채로, 키 하나짜리는 꾹 누르면 반복합니다.	Pick what each button does. Mouse buttons and keys stay held while you hold; single keys repeat when held.
+없음	None
+마우스 버튼	Mouse button
+키 · 단축키	Key / shortcut
+글자 입력	Type text
+미디어 · 볼륨	Media & volume
+화면 밝기	Brightness
+프로그램 실행	Run program
+DeckNow 버튼	DeckNow button
+모두 기본값으로	Reset all to default
+모든 버튼을 기본 배치로 되돌릴까요?	Reset every button to the default layout?
+되돌리기	Reset
+왼쪽 클릭	Left click
+오른쪽 클릭	Right click
+가운데 클릭	Middle click
+뒤로 (마우스 4)	Back (mouse 4)
+앞으로 (마우스 5)	Forward (mouse 5)
+재생 · 일시정지	Play / pause
+다음 곡	Next track
+이전 곡	Previous track
+볼륨 올리기	Volume up
+볼륨 내리기	Volume down
+음소거	Mute
+밝게	Brighter
+어둡게	Dimmer
+화상 키보드	On-screen keyboard
+작업 보기 (Win+Tab)	Task view (Win+Tab)
+바탕 화면 (Win+D)	Desktop (Win+D)
+창 전환 (Alt+Tab)	Switch window (Alt+Tab)
+PC 잠금	Lock PC
+모니터 끄기	Turn off monitor
+파일 탐색기	File Explorer
+Windows 설정	Windows Settings
+화면 캡처 (Win+Shift+S)	Screenshot (Win+Shift+S)
+리플레이 저장	Save replay
+최근 30초 저장	Save last 30 s
+버퍼 켜기 · 끄기	Buffer on/off
+ControlNow 켜기 · 끄기	ControlNow on/off
+스틱 마우스 잠깐 멈춤	Pause stick mouse briefly
+스틱마다 역할과 빠르기를 정합니다.	Set the role and speed of each stick.
+역할	Role
+왼쪽 스틱	Left stick
+오른쪽 스틱	Right stick
+마우스	Mouse
+스크롤	Scroll
+방향키	Arrow keys
+빠르기 (px/초)	Speed (px/s)
+빠르기 (칸/초)	Speed (notches/s)
+가속 곡선	Curve
+1.0 = 미는 만큼 그대로 · 클수록 살살 밀 때 더 정밀하게	1.0 = linear · higher = finer control near the center
+데드존	Dead zone
+스틱을 놓아도 커서가 조금씩 움직이면 올리세요.	Raise it if the cursor drifts when the stick is released.
+방향	Direction
+방향 반대로	Reverse
+트리거	Triggers
+누름으로 볼 깊이	Press point
+버튼 한 번에 여러 입력을. 한 줄에 하나: key ctrl+c · down shift · up shift · text 글자 · wait 200 · click left · move 100 0 · wheel -120	Several inputs from one button. One per line: key ctrl+c · down shift · up shift · text … · wait 200 · click left · move 100 0 · wheel -120
+저장	Save
+지우기	Delete
+저장했습니다	Saved
+알 수 없는 줄: {0}	Unknown line(s): {0}
+'{0}' 매크로를 지울까요?	Delete the macro '{0}'?
+새 매크로	New macro
+매크로 이름	Macro name
+같은 이름이 있습니다.	That name already exists.
+만든 매크로는 '버튼' 탭에서 '매크로'로 고르면 버튼에 걸립니다.	Assign a macro to a button on the Buttons tab by choosing 'Macro'.
+ReNow 로 리플레이를 저장하고, DeckNow 의 덱 버튼을 컨트롤러로 누릅니다.	Save ReNow replays and press DeckNow deck buttons from the controller.
+연결	Connect
+다시 연결	Reconnect
+연결 중…	Connecting…
+덱 버튼 불러오기	Load deck buttons
+열기	Open
+켜기 · 끄기	On / off
+끝내기	Quit
+알림 영역에서 계속 동작합니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	ControlNow keeps running in the notification area. Right-click the icon to quit.
+Windows 에 로그인하면 알림 영역에서 시작	Start in the notification area when I sign in to Windows
+켜고 끌 때 진동으로 알리기	Vibrate when turning on or off
+관리자 권한으로 다시 시작	Restart as administrator
+관리자로 실행된 창(작업 관리자 · 일부 게임 런처)도 조작하려면.	To control windows running as administrator (Task Manager, some launchers).
+컨트롤러 연결됨	Controller connected
+컨트롤러 연결 끊김	Controller disconnected
+ControlNow 켜짐 — 컨트롤러로 PC 를 조작합니다	ControlNow on — the controller drives the PC
+ControlNow 꺼짐 — 컨트롤러가 게임 · 앱에 그대로 갑니다	ControlNow off — the controller goes to games and apps as usual
+게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · ReNow · DeckNow	Control the PC with a game controller — mouse, keys, macros, volume, ReNow, DeckNow

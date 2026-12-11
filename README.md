@@ -1,0 +1,39 @@
+# ControlNow
+
+**게임 컨트롤러로 PC 전체를 조작**합니다. 스틱은 마우스 · 스크롤, 버튼은 클릭 · 단축키 · 매크로 · 볼륨 · 밝기, 그리고 ReNow 리플레이 저장과 DeckNow 덱 버튼까지.
+
+🌐 https://kgy9948.github.io/ControlNow/ · ⬇ [릴리스](https://github.com/kgy9948/ControlNow/releases/latest)
+
+## 기능
+- Xbox 컨트롤러(XInput · 가이드 버튼 포함). DualSense · 스위치 프로는 Steam Input · DS4Windows 로 XInput 처럼 연결
+- 스틱: 마우스(빠르기 · 가속 곡선 · 데드존) · 스크롤(휠 한 칸 단위 — 대부분의 앱에서 동작) · 방향키 · 없음
+- 버튼 17개마다 동작: 마우스 버튼 · 키/단축키(꾹 누르면 반복) · 글자 입력 · 매크로 · 미디어/볼륨 · 화면 밝기(노트북) · Windows(화상 키보드 · 작업 보기 · 바탕 화면 · 잠금 · 모니터 끄기 · 캡처 …) · 프로그램 실행 · ReNow · DeckNow
+- 매크로: `key ctrl+c` · `down shift` · `up shift` · `text 안녕` · `wait 200` · `click left` · `move 100 0` · `wheel -120`
+- ReNow 연동: 리플레이 저장 · 최근 30초 · 버퍼 켜기/끄기 (ReNow 로컬 API)
+- DeckNow 연동: 폰처럼 PIN 으로 연결해 덱 버튼을 컨트롤러 버튼으로
+- 가이드 버튼 · Back + Start 1초로 켜기 · 끄기(진동), 전체 화면 게임이 앞에 있으면 자동 멈춤 (게임에는 컨트롤러가 그대로)
+- 알림 영역 · 로그인할 때 시작 · CLI · 심플 다크/라이트(자동) · 한국어/English · 자체 자동 업데이트 · 버그 리포트 · 문의 · 후원
+
+## CLI
+```
+controlnow status                 # 연결된 컨트롤러 · 배터리
+controlnow bindings               # 버튼 배치
+controlnow bind Y key:ctrl+z
+controlnow bind RB renow:save
+controlnow run media:mute         # 동작을 지금 한 번
+```
+
+## 앱 성격
+| 항목 | ControlNow |
+|---|---|
+| 관리자 권한 | X (선택: 관리자 창도 조작하려면 '관리자 권한으로 다시 시작') |
+| 자동 실행 | O (선택 · 알림 영역) |
+| LauncherNow 실행 · 관리 · 업데이트 | O |
+| 자체 자동 업데이트 | O |
+| CLI | O |
+
+## 빌드
+`dotnet build ControlNow.csproj -c Release` (.NET Framework 4.8). 엔진 시험: `ControlNow.exe selftest` (컨트롤러 없이 정해 둔 입력으로 확인).
+
+## English
+ControlNow turns a game controller into a full PC controller: stick mouse and scrolling, clicks, shortcuts, macros, volume and brightness, plus ReNow replay saves and DeckNow deck buttons. Toggle with the Guide button or Back + Start; it pauses automatically while a full-screen game is in front. MIT License.

@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using NowKit;
+
+namespace ControlNow
+{
+    static class Program
+    {
+        public static bool StartHidden;
+
+        [STAThread]
+        static int Main(string[] args)
+        {
+            Kit.Meta = new AppMeta
+            {
+                Name = "ControlNow", Repo = "kgy9948/ControlNow", Brand = Color.FromArgb(0x9B, 0x4D, 0xFF),
+                DescKo = "게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · ReNow · DeckNow", DescEn = "Control the PC with a game controller — mouse, keys, macros, volume, ReNow, DeckNow",
+                NeedsAdmin = false, ExtraThemes = false, Cli = true,
+            };
+            if (Updater.HandleApplyUpdate(args)) return 0;
+            if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
+            if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
+            if (!Kit.SingleInstance()) return 0;
+            StartHidden = args.Contains("--tray");
+            Engine.Instance = new Engine(new SendInputSink());
+            Engine.Instance.Start();
+            Kit.RunGui(() => new MainForm());
+            Engine.Instance.Stop();
+            return 0;
+        }
+
+        static int CliMain(string[] argv)
+        {
+            Cli.Begin();
+            var a = Cli.Parse(argv);
+            string cmd = a.Count > 0 ? a[0].ToLowerInvariant() : "help"; if (a.Count > 0) a.RemoveAt(0);
+            try
+            {
+                switch (cmd)
+                {
+                    case "status":
+                        for (int i = 0; i < 4; i++)
+                        {
+                            var s = XInput.Read(i);
+                            Cli.Out(I18n.F("컨트롤러 {0}: {1}", i + 1, s.Connected ? I18n.T("연결됨") + " · " + I18n.T("배터리 ") + BatteryText(XInput.Battery(i)) : I18n.T("없음")));
+                        }
+                        return 0;
+                    case "bindings":
+                        foreach (var p in Engine.Buttons) Cli.Out($"{p,-6} {Engine.Binding(p),-28} {Actions.Describe(Engine.Binding(p))}");
+                        Cli.Out($"{I18n.T("왼쪽 스틱")}: {Engine.LeftRole}   {I18n.T("오른쪽 스틱")}: {Engine.RightRole}");
+                        return 0;
+                    case "bind":
+                        if (a.Count < 2 || !Enum.TryParse(a[0], true, out Pad pad) || !Engine.Buttons.Contains(pad)) { Cli.Err("controlnow bind <A|B|X|Y|LB|RB|LT|RT|Up|Down|Left|Right|Back|Start|LS|RS|Guide> <" + I18n.T("동작") + ">   " + I18n.T("예: key:ctrl+c · mouse:left · macro:이름 · renow:save · deck:b1 · none")); return 2; }
+                        Engine.SetBinding(pad, a[1]); Cli.Out($"{pad} → {Actions.Describe(a[1])}"); return 0;
+                    case "run":
+                        if (a.Count == 0) { Cli.Err("controlnow run <" + I18n.T("동작") + ">"); return 2; }
+                        System.Threading.Thread.Sleep(300);
+                        Actions.Press(a[0], new SendInputSink(), null); Actions.Release(a[0], new SendInputSink());
+                        System.Threading.Thread.Sleep(1500);   // 매크로 · 연동이 끝날 시간
+                        return 0;
+                    case "macros":
+                        foreach (var m in Macros.All) Cli.Out("[" + m.Key + "]\n  " + m.Value.Replace("\n", "\n  "));
+                        return 0;
+                    case "selftest": return SelfTest();
+                    case "version": Cli.Out("ControlNow " + Kit.Version); return 0;
+                    case "help": case "-h": case "--help": case "/?": Help(); return 0;
+                    default: Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
+                }
+            }
+            catch (Exception ex) { Cli.Err(ex.GetBaseException().Message); return 1; }
+        }
+
+        public static string BatteryText(int b) => b < 0 ? I18n.T("유선 · 모름") : new[] { I18n.T("비었음"), I18n.T("낮음"), I18n.T("보통"), I18n.T("가득") }[Math.Max(0, Math.Min(3, b))];
+
+        /// <summary>컨트롤러 없이 엔진 시험: 정해 둔 상태를 넣고 나온 입력(기록)을 확인. 실제로 누르지 않음 · 설정을 바꾸지 않음(기본 배치 기준)</summary>
+        static int SelfTest()
+        {
+            bool ok = true;
+            void Check(bool c, string what) { Cli.Out((c ? "PASS " : "FAIL ") + what); ok &= c; }
+            var sink = new RecordSink();
+            var e = new Engine(sink);
+            PadState P(Pad b = Pad.None, float lx = 0, float ly = 0, float rx = 0, float ry = 0, float lt = 0, float rt = 0) => new PadState { Connected = true, Buttons = b, LX = lx, LY = ly, RX = rx, RY = ry, LT = lt, RT = rt };
+            void Run(PadState s, double secs) { for (double t = 0; t < secs; t += 0.008) e.Process(s, 0.008); }
+            bool Has(string x) => sink.Log.Contains(x);
+            int Count(string x) => sink.Log.Count(y => y == x);
+
+            if (Engine.Binding(Pad.A) != "mouse:left" || Engine.LeftRole != "mouse" || Engine.RightRole != "scroll") { Cli.Out("SKIP: 기본 배치가 아니라서 시험하지 않음"); return 0; }
+            Run(P(), 0.1); Run(P(Pad.A), 0.1); Run(P(), 0.05);
+            Check(Has("mouse left down") && Has("mouse left up") && sink.Log.IndexOf("mouse left down") < sink.Log.IndexOf("mouse left up"), "A = left click (down, then up)");
+            sink.Log.Clear(); Run(P(lx: 1), 0.5);
+            int mx = sink.Log.Where(x => x.StartsWith("move ")).Sum(x => int.Parse(x.Substring(5).Split(',')[0]));
+            Check(mx > 500 && mx < 900, $"left stick full right 0.5 s moves ~{Engine.Speed * 0.5:0} px (got {mx})");
+            sink.Log.Clear(); Run(P(lx: 0.1f), 0.5);
+            Check(!sink.Log.Any(x => x.StartsWith("move ")), "inside deadzone: no movement");
+            sink.Log.Clear(); Run(P(ry: 1), 0.5); Run(P(), 0.05);
+            var wheels = sink.Log.Where(x => x.StartsWith("wheel ")).Select(x => int.Parse(x.Substring(6).Split(',')[0])).ToList();
+            Check(wheels.Count > 0 && wheels.All(w => w > 0 && w % 120 == 0), $"right stick up scrolls up in whole notches ({wheels.Count} events)");
+            sink.Log.Clear(); Run(P(Pad.Up), 0.7); Run(P(), 0.05);
+            Check(Count("key 38 down") >= 4 && Count("key 38 up") == 1, $"D-pad up held 0.7 s repeats ({Count("key 38 down")} downs, 1 up)");
+            sink.Log.Clear(); Run(P(rt: 0.9f), 0.05); Run(P(), 0.05);
+            Check(Has("key 175 down"), "RT pressed past threshold = volume up");
+            sink.Log.Clear(); Run(P(Pad.Back | Pad.Start), 1.2); Run(P(), 0.05);
+            Check(!e.Enabled && !sink.Log.Any(x => x.Contains("key 91") || x.StartsWith("key 9 ")), "Back+Start 1 s turns off (no Win / task view sent)");
+            sink.Log.Clear(); Run(P(Pad.A), 0.1); Run(P(lx: 1), 0.2); Run(P(), 0.05);
+            Check(sink.Log.Count == 0, "while off: buttons and sticks do nothing");
+            Run(P(Pad.Back | Pad.Start), 1.2); Run(P(), 0.05);
+            Check(e.Enabled, "Back+Start again turns back on");
+            sink.Log.Clear(); Run(P(Pad.A), 0.05); e.Toggle(); Run(P(), 0.05);
+            Check(Has("mouse left down") && Has("mouse left up"), "turning off while a button is held releases it");
+            e.Toggle();
+            sink.Log.Clear(); Run(P(Pad.Back), 0.1); Run(P(Pad.Back | Pad.Start), 0.3); Run(P(), 0.1);
+            Check(sink.Log.Count == 0 && e.Enabled, "Back pressed slightly before Start, released early: nothing happens");
+            sink.Log.Clear(); Run(P(Pad.Back), 0.1); Run(P(), 0.05);
+            Check(Has("key 91 down") && Has("key 9 down") && Has("key 91 up"), "Back tapped alone = task view (Win+Tab) on release");
+            var bad = Macros.Check("key ctrl+c\nwait 100\ntext 안녕\nclick left\nmove 10 -5\nwheel -120\nfoo bar");
+            Check(bad.Count == 1 && bad[0] == 7, "macro checker flags only the bad line");
+            var ms = new RecordSink(); foreach (var line in "key ctrl+c\ntext 가\nclick right".Split('\n')) Macros.Step(line, ms);
+            Check(string.Join("|", ms.Log) == "key 162 down|key 67 down|key 67 up|key 162 up|text 가|mouse right down|mouse right up", "macro steps produce the right input");
+            Check(Keys.Combo("ctrl+shift+esc")?.Length == 3 && Keys.Combo("ctrl+nokey") == null && Keys.Vk("f12") == 0x7B, "key names");
+            Cli.Out(ok ? "ALL PASS" : "SOME FAILED");
+            return ok ? 0 : 1;
+        }
+
+        static void Help()
+        {
+            Cli.Out("ControlNow " + Kit.Version + " — " + I18n.T("게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · ReNow · DeckNow"));
+            Cli.Out("");
+            Cli.Out("  status                         " + I18n.T("연결된 컨트롤러 · 배터리"));
+            Cli.Out("  bindings                       " + I18n.T("버튼 배치"));
+            Cli.Out("  bind <" + I18n.T("버튼") + "> <" + I18n.T("동작") + ">          " + I18n.T("예: bind Y key:ctrl+z · bind X macro:인사 · bind RB renow:save"));
+            Cli.Out("  run <" + I18n.T("동작") + ">                   " + I18n.T("동작을 지금 한 번 (예: run media:mute)"));
+            Cli.Out("  macros                         " + I18n.T("매크로 목록"));
+        }
+    }
+}
