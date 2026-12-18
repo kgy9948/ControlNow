@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (2026-12-18) — 업데이트 확인 · Update check
+- 업데이트 확인이 사이트의 releases.json 을 먼저 읽어 GitHub 요청 한도(403)에 덜 걸립니다 (3시간 이내 정보는 그대로 쓰고, 아니면 GitHub 에 물어봄).
+---
+- Update checks read the site's releases.json first, so they hit GitHub's rate limit (403) less often (data under 3 hours old is used as is, otherwise GitHub is asked).
+
 ## 1.2.0 — 2026-12-18
 - 실험실 (기본 꺼짐): 🧪 **빠른 입력 읽기** — 컨트롤러를 약 4 ms 마다 읽어(기본 약 16 ms) 입력 지연을 줄임. 이 앱 안의 고해상도 타이머만 쓰고 시스템 타이머는 바꾸지 않음
 - 실험실 › **시스템 튜닝** (새, 기본 꺼짐) — Windows 설정을 바꾸는 실험. 켤 때 바꾸는 키 · 값, 생길 수 있는 문제, 되돌리는 법을 경고 창으로 보여 주고 '이해했고 켭니다'를 눌러야 켜짐. 바꾸기 전 값을 따로 백업해 두고 끄면 정확히 되돌림
