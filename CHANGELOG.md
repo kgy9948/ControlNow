@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 (2026-12-18) — 처음 설정 마법사 · First-run setup
+- 새 기능: **처음 설정 마법사** — 처음 켤 때 한 번 6단계로 안내: ① 모양(테마 · 언어) → ② 시작(로그인할 때 시작 · 진동 · 배터리 알림 · 업데이트 확인 · 필요하면 관리자 권한으로 다시 시작) → ③ 조작(컨트롤러 연결 상태 · 스틱 역할 · 마우스 빠르기 · 스크롤 방향 · 게임 중 자동 멈춤 · 기본 배치) → ④ 연동(ReNow · DeckNow PIN 연결) → ⑤ 실험실(경고와 함께 켜고 끄기, 시스템 튜닝은 원래의 경고 창을 그대로 거침) → ⑥ 끝(요약)
+  - 모든 단계 **건너뛰기**(Y) 가능, 마지막에 '시작하기'. 바꾸지 않으면 아무 설정도 바뀌지 않음. 중간에 닫아도 다시 뜨지 않으며, 업데이트한 뒤에도 한 번 본 뒤에는 뜨지 않음
+  - **컨트롤러로 조작**: 마법사가 앞에 있는 동안은 컨트롤러가 마우스 대신 마법사를 움직임 — 방향 · 왼쪽 스틱 = 이동(꾹 누르면 반복), ←→ = 값 바꾸기, A = 고르기, B · LB = 뒤로, Y = 건너뛰기, Start · RB = 다음, 오른쪽 스틱 = 스크롤. 마법사를 닫을 때 누르고 있던 버튼은 무시
+  - 키보드: ↑↓ · Tab = 이동, ←→ = 값 바꾸기, Enter · Space = 고르기, PageUp/PageDown = 단계, Esc = 닫기
+  - '설정 › **처음 설정 다시**'로 언제든 다시 열기. `ControlNow.exe --setup [단계]` 로도 열 수 있음 (알림 영역으로 시작했으면 창을 처음 열 때 뜸)
+
+---
+
+- New: **First-run setup wizard** — shown once on first start, in 6 steps: ① Look (theme, language) → ② Startup (start at sign-in, vibration, battery alert, update check, restart as administrator if needed) → ③ Controls (controller status, stick roles, mouse speed, scroll direction, auto-pause in games, default layout) → ④ Integrations (ReNow, DeckNow PIN pairing) → ⑤ Labs (with the warning; System tuning still goes through its original warning dialog) → ⑥ Done (summary)
+  - Every step can be **skipped** (Y), with 'Get started' at the end. Nothing changes unless you change it. Closing it midway counts as seen; it doesn't come back after updates once seen
+  - **Controller navigation**: while the wizard is in front, the controller drives the wizard instead of the mouse — D-pad / left stick = move (repeats when held), ←→ = change value, A = choose, B / LB = back, Y = skip, Start / RB = next, right stick = scroll. A button still held when the wizard closes is ignored
+  - Keyboard: ↑↓ / Tab = move, ←→ = change value, Enter / Space = choose, PageUp/PageDown = step, Esc = close
+  - Reopen any time from 'Settings › **Run setup again**', or with `ControlNow.exe --setup [step]` (if started in the notification area, it appears when the window is first opened)
+
 ## 1.2.1 (2026-12-18) — 업데이트 확인 · Update check
 - 업데이트 확인이 사이트의 releases.json 을 먼저 읽어 GitHub 요청 한도(403)에 덜 걸립니다 (3시간 이내 정보는 그대로 쓰고, 아니면 GitHub 에 물어봄).
 ---

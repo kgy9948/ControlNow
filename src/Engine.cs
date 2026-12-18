@@ -93,6 +93,9 @@ namespace ControlNow
         public volatile string PausedBy = "";     // 게임 중이면 그 프로그램 이름
         public PadState Last;
         public volatile bool Precision;           // 정밀 모드 버튼을 누르고 있는 중
+        /// <summary>처음 설정 마법사가 앞에 있어 컨트롤러를 마법사가 받는 중 — 마우스 · 키를 보내지 않음</summary>
+        public volatile bool Captured;
+        bool _captured;
         public int Connected;
         public event Action<string> Notice;       // 켜짐 · 꺼짐 · 연결 등 알림
 
@@ -189,6 +192,12 @@ namespace ControlNow
             }
             Last = s;
             var cur = s.Connected ? s.Buttons : Pad.None;
+            if (Captured)
+            {
+                if (!_captured) { _captured = true; ReleaseAll(); }
+                _comboFor = 0; _comboFired = false; _prev = cur; return;   // 뗄 때까지 아무것도 (마법사를 닫을 때 누르고 있던 버튼은 무시)
+            }
+            _captured = false;
 
             // Back + Start 1초 = 켜기 · 끄기 (가이드 버튼이 없는 컨트롤러용)
             if ((cur & (Pad.Back | Pad.Start)) == (Pad.Back | Pad.Start))

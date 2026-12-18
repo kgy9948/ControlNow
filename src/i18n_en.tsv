@@ -246,3 +246,57 @@ ControlNow 를 지우기 전에 먼저 되돌려 주세요.	Please revert it bef
 실험 기능을 모두 끄고, 실험 기능이 바꾼 Windows 설정을 원래 값으로 되돌립니다. ControlNow 를 지우기 전에 눌러 주세요.	Turns off all experimental features and restores the Windows settings they changed. Press this before uninstalling ControlNow.
 (Windows 설정 바뀜 · 원래 값 백업됨)	(Windows setting changed · original backed up)
 실험 기능 상태 · restore 는 모두 끄고 바꾼 Windows 설정을 원래대로	Experimental feature status · restore turns all off and reverts changed Windows settings
+# 1.3.0 처음 설정 마법사
+ControlNow 처음 설정	ControlNow setup
+ControlNow 에 오신 것을 환영합니다	Welcome to ControlNow
+게임 컨트롤러로 PC 를 조작하기 전에 몇 가지만 정합니다. 모두 건너뛰어도 되고, 나중에 '설정 › 처음 설정 다시'로 다시 열 수 있습니다.	A few choices before you control the PC with a game controller. You can skip all of them and reopen this later from 'Settings › Run setup again'.
+화면 테마와 언어	Theme and language
+기본은 '자동' — Windows 의 밝은/어두운 모드와 표시 언어를 따라갑니다.	The default is 'Auto' — follows Windows light/dark mode and display language.
+컨트롤러로 이 창 조작	Use this window with a controller
+이 창이 앞에 있는 동안은 컨트롤러가 마우스 대신 이 창을 움직입니다.	While this window is in front, the controller drives this window instead of the mouse.
+방향 버튼 · 왼쪽 스틱으로 항목을 옮기고, A 로 고르고, ←→ 로 값을 바꿉니다. Start 는 다음, B 는 뒤로, Y 는 나머지 건너뛰기입니다.	Move between items with the D-pad or left stick, choose with A, change values with ←→. Start = next, B = back, Y = skip the rest.
+🎮 방향 · 왼쪽 스틱 = 이동 · ←→ = 값 바꾸기 · A = 고르기 · B = 뒤로 · Y = 건너뛰기 · Start = 다음	🎮 D-pad · left stick = move · ←→ = change value · A = choose · B = back · Y = skip · Start = next
+⌨ ↑↓ · Tab = 이동 · ←→ = 값 바꾸기 · Enter · Space = 고르기 · PageUp/PageDown = 단계 · Esc = 닫기	⌨ ↑↓ · Tab = move · ←→ = change value · Enter · Space = choose · PageUp/PageDown = step · Esc = close
+모양	Look
+시작	Startup
+조작	Controls
+끝	Done
+다음	Next
+뒤로	Back
+건너뛰기	Skip
+시작하기	Get started
+ControlNow 는 알림 영역에서 조용히 돌며 컨트롤러 입력을 마우스 · 키로 바꿉니다.	ControlNow runs quietly in the notification area and turns controller input into mouse and keys.
+Windows 와 함께	With Windows
+업데이트를 자동으로 확인 (하루 한 번)	Check for updates automatically (once a day)
+관리자 권한 (선택)	Administrator rights (optional)
+작업 관리자 · 일부 게임 런처처럼 관리자로 실행된 창은, ControlNow 도 관리자 권한이어야 조작할 수 있습니다.	Windows running as administrator (Task Manager, some game launchers) can only be controlled when ControlNow also runs as administrator.
+지금만 해당 (권한 요청 창이 뜹니다). 필요할 때 '설정'에서도 할 수 있습니다.	For this session only (a permission prompt appears). You can also do this later in 'Settings'.
+창을 닫아도 알림 영역에서 계속 동작합니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	Closing the window keeps it running in the notification area. To quit, right-click the icon.
+자주 바꾸는 것만 모았습니다. 버튼마다 할 일 · 매크로 · 앱별 프로필은 메인 창의 '버튼' · '매크로' 탭에서 정합니다.	Only the most-changed options are here. Per-button actions, macros and per-app profiles are in the main window's 'Buttons' and 'Macros' tabs.
+● 1개 연결됨 · 배터리 보통	● 1 connected · battery medium
+○ 연결된 컨트롤러가 없습니다 — Xbox 컨트롤러(XInput)를 USB · 무선으로 연결하세요. DualSense · 스위치 프로는 Steam Input 이나 DS4Windows 로.	○ No controller connected — connect an Xbox controller (XInput) by USB or wireless. For DualSense or Switch Pro, use Steam Input or DS4Windows.
+스틱	Sticks
+마우스 빠르기 (px/초)	Mouse speed (px/s)
+스틱을 끝까지 밀 때 1초에 움직이는 거리 (기본 1400)	Distance per second with the stick pushed all the way (default 1400)
+전체 화면 게임 · 목록의 프로그램이 앞에 있으면 멈춤	Pause when a full-screen game or a listed program is in front
+Now 시리즈 앱과 이어 씁니다. 없어도 ControlNow 는 그대로 동작하니 건너뛰어도 됩니다.	Works together with other Now apps. ControlNow works fine without them, so you can skip this.
+아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 ControlNow 동작에 아무 영향이 없습니다. 지금 켜지 않아도 메인 창 '실험실'에서 언제든 켤 수 있습니다.	Features still being polished. All are off by default, and while off they don't affect ControlNow at all. You can also turn them on any time from 'Labs' in the main window.
+준비 끝	All set
+아래처럼 정했습니다. 모두 '설정'과 각 탭에서 언제든 바꿀 수 있고, '설정 › 처음 설정 다시'로 이 마법사를 다시 열 수 있습니다.	Here is what you chose. You can change everything any time in 'Settings' and the other tabs, and reopen this wizard from 'Settings › Run setup again'.
+요약	Summary
+로그인할 때 시작	Start at sign-in
+진동 · 배터리 알림	Rumble · battery alert
+켬	On
+끔	Off
+왼쪽	Left
+오른쪽	Right
+스크롤 반대로	Reversed scrolling
+연결 안 됨	Not connected
+모두 끔	All off
+{0}개 켬	{0} on
+바로 써 보기	Try it now
+'시작하기'를 누르면 컨트롤러가 바로 마우스 · 키보드가 됩니다. 왼쪽 스틱으로 커서를 움직이고 A 로 클릭해 보세요.	After 'Get started', the controller works as mouse and keyboard right away. Move the cursor with the left stick and click with A.
+켜기 · 끄기: 가이드(Xbox) 버튼, 또는 Back + Start 1초	On / off: Guide (Xbox) button, or Back + Start for 1 second
+처음 설정	First-run setup
+처음 설정 다시	Run setup again
+처음 켰을 때 나온 설정 마법사(모양 · 시작 · 조작 · 연동 · 실험실)를 다시 엽니다. 키보드 · 컨트롤러로도 조작할 수 있습니다.	Reopens the setup wizard from the first start (look, startup, controls, integrations, Labs). Works with keyboard and controller too.

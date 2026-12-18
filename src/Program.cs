@@ -9,6 +9,8 @@ namespace ControlNow
     static class Program
     {
         public static bool StartHidden;
+        /// <summary>--setup [N] : 처음 설정 마법사를 N 단계(1부터)부터 연다 (-1 = 아님)</summary>
+        public static int SetupStep = -1;
 
         [STAThread]
         static int Main(string[] args)
@@ -21,9 +23,13 @@ namespace ControlNow
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
+            if (args.Length >= 2 && args[0] == "--shot-wizard") return FirstRun.DevShots(args);
+            if (args.Length >= 1 && args[0] == "--wizard-test") return FirstRun.DevTest();
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
             if (!Kit.SingleInstance()) return 0;
             StartHidden = args.Contains("--tray");
+            int si = Array.IndexOf(args, "--setup");
+            if (si >= 0) { StartHidden = false; SetupStep = si + 1 < args.Length && int.TryParse(args[si + 1], out int n) ? Math.Max(0, n - 1) : 0; }
             try { SysLabs.Reconcile(); } catch (Exception ex) { Kit.Log("실험실 확인 실패: " + ex.Message); }
             Engine.Instance = new Engine(new SendInputSink());
             Engine.Instance.Start();

@@ -15,6 +15,7 @@
 - ReNow 연동: 리플레이 저장 · 최근 30초 · 버퍼 켜기/끄기 (ReNow 로컬 API)
 - DeckNow 연동: 폰처럼 PIN 으로 연결해 덱 버튼을 컨트롤러 버튼으로
 - 가이드 버튼 · Back + Start 1초로 켜기 · 끄기(진동), 전체 화면 게임이 앞에 있으면 자동 멈춤 (게임에는 컨트롤러가 그대로)
+- 처음 설정 마법사: 처음 켤 때 모양 · 시작 · 조작 · 연동 · 실험실 · 끝 6단계 (모두 건너뛸 수 있음, '설정 › 처음 설정 다시'로 다시 열기). 마우스 · 키보드 · 컨트롤러로 조작
 - 알림 영역 · 로그인할 때 시작 · CLI · 심플 다크/라이트(자동) · 한국어/English · 자체 자동 업데이트 · 버그 리포트 · 문의 · 후원
 
 ## CLI
@@ -41,4 +42,4 @@ controlnow labs [restore]         # 실험 기능 상태 · 모두 끄고 바꾼
 `dotnet build ControlNow.csproj -c Release` (.NET Framework 4.8). 엔진 시험: `ControlNow.exe selftest` (컨트롤러 없이 정해 둔 입력으로 확인).
 
 ## English
-ControlNow turns a game controller into a full PC controller: stick mouse and scrolling, clicks, shortcuts, macros, volume and brightness, plus ReNow replay saves and DeckNow deck buttons. Toggle with the Guide button or Back + Start; it pauses automatically while a full-screen game is in front. MIT License.
+ControlNow turns a game controller into a full PC controller: stick mouse and scrolling, clicks, shortcuts, macros, volume and brightness, plus ReNow replay saves and DeckNow deck buttons. A first-run setup wizard (look, startup, controls, integrations, Labs; skippable, reopen from Settings) works with mouse, keyboard or the controller itself. Toggle with the Guide button or Back + Start; it pauses automatically while a full-screen game is in front. MIT License.

@@ -49,13 +49,28 @@ namespace ControlNow
             _tray.ContextMenuStrip = m;
             _tray.DoubleClick += (s, e) => ShowMain();
         }
-        static void ShowMain() { var f = Current; if (f == null) return; f.Show(); f.WindowState = FormWindowState.Normal; f.Activate(); }
+        static void ShowMain() { var f = Current; if (f == null) return; f.Show(); f.WindowState = FormWindowState.Normal; f.Activate(); f.MaybeFirstRun(); }
 
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; BeginInvoke(new Action(Hide)); }
+            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; BeginInvoke(new Action(Hide)); return; }
+            MaybeFirstRun();
         }
+
+        /// <summary>처음 설정 마법사: 처음 켤 때 (완료 표시가 없을 때) 또는 --setup N 으로 켰을 때. 알림 영역으로 시작했으면 창을 처음 열 때</summary>
+        void MaybeFirstRun()
+        {
+            if (DevShot.On || _demo || !Visible) return;
+            int step = Program.SetupStep;
+            if (step < 0 && !FirstRun.Pending) return;
+            Program.SetupStep = -1;
+            BeginInvoke(new Action(() => { if (!IsDisposed && Visible) FirstRun.Run(this, Math.Max(0, step)); }));
+        }
+        public static bool Exiting => _exit;
+        internal static void HideTray() { if (_tray != null) { _tray.Visible = false; _tray.Dispose(); _tray = null; } }
+        /// <summary>관리자로 다시 켰으니 이 프로세스는 끝냄</summary>
+        public static void ExitForRelaunch() { _exit = true; if (_tray != null) _tray.Visible = false; Application.Exit(); }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
@@ -439,7 +454,7 @@ namespace ControlNow
                 {
                     if (busy || _demo) return;
                     string err = null;
-                    if (ck.Checked) { if (!SysWarning(tw)) { busy = true; ck.Checked = false; busy = false; return; } err = SysLabs.Enable(tw); }
+                    if (ck.Checked) { if (!SysWarning(this, tw)) { busy = true; ck.Checked = false; busy = false; return; } err = SysLabs.Enable(tw); }
                     else err = SysLabs.Disable(tw);
                     if (err != null)
                     {
@@ -471,7 +486,7 @@ namespace ControlNow
         }
 
         /// <summary>켜기 전 경고: 무엇을 바꾸는지 · 생길 수 있는 문제 · 되돌리는 법. 위험이 큰 것은 문구 입력</summary>
-        bool SysWarning(SysTweak tw)
+        internal static bool SysWarning(IWin32Window owner, SysTweak tw)
         {
             string Bullets(IEnumerable<string> xs) => string.Join("\n", xs.Select(x => "• " + I18n.T(x)));
             string text = I18n.T("이 실험 기능은 Windows 설정을 바꿉니다. 읽어 보고 켜 주세요.")
@@ -479,7 +494,7 @@ namespace ControlNow
                 + "\n\n" + I18n.T("생길 수 있는 문제") + "\n" + Bullets(tw.Risks)
                 + "\n\n" + I18n.T("되돌리는 법") + "\n" + Bullets(new[] { "이 항목을 끄면 바꾸기 전 값(백업)으로 정확히 되돌립니다.", "'설정 › 실험실 › 모두 되돌리기' 또는 명령 줄 'controlnow labs restore' 로도 되돌립니다.", "ControlNow 를 지우기 전에 먼저 되돌려 주세요." });
             string word = I18n.En ? "turn on" : "켭니다";
-            return Dialogs.Custom(this, "⚠ " + I18n.T(tw.Name), text, new[] { I18n.T("이해했고 켭니다"), I18n.T("취소") }, b =>
+            return Dialogs.Custom(owner, "⚠ " + I18n.T(tw.Name), text, new[] { I18n.T("이해했고 켭니다"), I18n.T("취소") }, b =>
             {
                 if (!tw.TypeConfirm) return;
                 var t = T.Cur;
@@ -527,13 +542,19 @@ namespace ControlNow
             }
             f.Controls.Add(c);
 
+            var fr = new TCard("처음 설정", "처음 켰을 때 나온 설정 마법사(모양 · 시작 · 조작 · 연동 · 실험실)를 다시 엽니다. 키보드 · 컨트롤러로도 조작할 수 있습니다.");
+            var again = new TButton("처음 설정 다시", BtnKind.Normal, "");
+            again.Click += (s, e) => { if (!_demo) FirstRun.Run(this); };
+            Full(fr, L.Row(again));
+            f.Controls.Add(fr);
+
             var lc = new TCard("실험실", "실험 기능을 모두 끄고, 실험 기능이 바꾼 Windows 설정을 원래 값으로 되돌립니다. ControlNow 를 지우기 전에 눌러 주세요.");
             Full(lc, RevertAllRow());
             f.Controls.Add(lc);
         }
 
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        static bool AutoRun
+        internal static bool AutoRun
         {
             get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k?.GetValue("ControlNow") != null; } catch { return false; } }
             set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) { if (value) k.SetValue("ControlNow", "\"" + Kit.ExePath + "\" --tray"); else k.DeleteValue("ControlNow", false); } } catch (Exception ex) { Kit.Log("자동 실행 설정 실패: " + ex.Message); } }
