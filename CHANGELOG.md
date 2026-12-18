@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.0 — 2026-12-18
+- 실험실 (기본 꺼짐): 🧪 **빠른 입력 읽기** — 컨트롤러를 약 4 ms 마다 읽어(기본 약 16 ms) 입력 지연을 줄임. 이 앱 안의 고해상도 타이머만 쓰고 시스템 타이머는 바꾸지 않음
+- 실험실 › **시스템 튜닝** (새, 기본 꺼짐) — Windows 설정을 바꾸는 실험. 켤 때 바꾸는 키 · 값, 생길 수 있는 문제, 되돌리는 법을 경고 창으로 보여 주고 '이해했고 켭니다'를 눌러야 켜짐. 바꾸기 전 값을 따로 백업해 두고 끄면 정확히 되돌림
+  - 🧪 ⚙ **가이드 버튼이 Xbox Game Bar 를 열지 않게** — `HKCU\Software\Microsoft\GameBar › UseNexusForGameBarEnabled = 0`
+  - 🧪 ⚙ **Windows 포인터 가속 끄기** — '포인터 정확도 높이기'가 ControlNow 가속 위에 겹치지 않게 (`HKCU\Control Panel\Mouse › MouseSpeed · MouseThreshold1 · MouseThreshold2 = 0`, SPI_SETMOUSE)
+  - 🧪 ⚙ **USB 선택적 절전 끄기** — 컨트롤러 · 무선 수신기 끊김 · 첫 입력 지연 방지 (현재 전원 계획, 전원 연결 · 배터리 모두. 문구 입력 확인)
+- 새 기능: '설정 › 실험실 › **모두 되돌리기**' (실험실 페이지에도) — 실험 기능을 모두 끄고 바꾼 Windows 설정을 원래 값으로. CLI `controlnow labs` · `controlnow labs restore`. 설정을 지워 실험이 꺼졌는데 백업이 남아 있으면 다음 실행 때 자동으로 되돌림
+
+---
+
+- Labs (off by default): 🧪 **Fast input polling** — reads the controller about every 4 ms (normally about 16 ms) to cut input delay. Uses a high-resolution timer inside this app only; the system timer is not changed
+- Labs › **System tuning** (new, off by default) — experiments that change Windows settings. Turning one on shows a warning with the keys and values it changes, possible problems and how to undo, and only turns on after 'I understand, turn on'. The previous values are backed up separately and restored exactly when turned off
+  - 🧪 ⚙ **Stop the Guide button from opening Xbox Game Bar** — `HKCU\Software\Microsoft\GameBar › UseNexusForGameBarEnabled = 0`
+  - 🧪 ⚙ **Turn off Windows pointer acceleration** — so 'Enhance pointer precision' isn't stacked on ControlNow's acceleration (`HKCU\Control Panel\Mouse › MouseSpeed · MouseThreshold1 · MouseThreshold2 = 0`, SPI_SETMOUSE)
+  - 🧪 ⚙ **Turn off USB selective suspend** — prevents controller / wireless receiver dropouts and a slow first input (current power plan, plugged in and on battery; typed confirmation)
+- New: 'Settings › Labs › **Revert all**' (also on the Labs page) — turns off all experiments and restores the Windows settings they changed. CLI `controlnow labs` · `controlnow labs restore`. If settings were cleared while a backup remains, it is restored automatically on the next start
+
 ## 1.1.0 — 2026-12-18
 - 새 기능: **앱별 프로필** — 맨 앞 프로그램에 따라 버튼 배치가 자동으로 바뀜 (버튼 탭에서 만들고, 쓸 프로그램을 적음). 프로필이 있는 앱은 전체 화면이어도 자동 멈춤하지 않음. CLI `controlnow profiles`
 - 새 기능: **꾹 누르기 동작** — 버튼마다 꾹 누를 때 할 다른 동작 (누름으로 볼 시간 0.25 ~ 1.5초)

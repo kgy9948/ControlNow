@@ -24,6 +24,7 @@ namespace ControlNow
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
             if (!Kit.SingleInstance()) return 0;
             StartHidden = args.Contains("--tray");
+            try { SysLabs.Reconcile(); } catch (Exception ex) { Kit.Log("실험실 확인 실패: " + ex.Message); }
             Engine.Instance = new Engine(new SendInputSink());
             Engine.Instance.Start();
             Kit.RunGui(() => new MainForm());
@@ -70,6 +71,17 @@ namespace ControlNow
                         return 0;
                     case "macros":
                         foreach (var m in Macros.All) Cli.Out("[" + m.Key + "]\n  " + m.Value.Replace("\n", "\n  "));
+                        return 0;
+                    case "labs":
+                        if (a.Count > 0 && a[0].ToLowerInvariant() == "restore")
+                        {
+                            var errs = SysLabs.RestoreAll();
+                            foreach (var er in errs) Cli.Err(er);
+                            Cli.Out(errs.Count == 0 ? I18n.T("실험 기능을 모두 껐고, 바꾼 Windows 설정을 원래 값으로 되돌렸습니다.") : I18n.T("일부를 되돌리지 못했습니다 (백업은 남아 있음):"));
+                            return errs.Count == 0 ? 0 : 1;
+                        }
+                        foreach (var k in Labs.Plain) Cli.Out($"{"lab." + k,-22} {(Labs.On(k) ? "on" : "off")}");
+                        foreach (var t in SysLabs.All) Cli.Out($"{"lab." + t.Id,-22} {(Labs.On(t.Id) ? "on" : "off")}  {(SysLabs.Changed(t) ? I18n.T("(Windows 설정 바뀜 · 원래 값 백업됨)") : "")}  {I18n.T(t.Name)}");
                         return 0;
                     case "selftest": return SelfTest();
                     case "version": Cli.Out("ControlNow " + Kit.Version); return 0;
@@ -145,6 +157,34 @@ namespace ControlNow
             var ms = new RecordSink(); foreach (var line in "key ctrl+c\ntext 가\nclick right".Split('\n')) Macros.Step(line, ms);
             Check(string.Join("|", ms.Log) == "key 162 down|key 67 down|key 67 up|key 162 up|text 가|mouse right down|mouse right up", "macro steps produce the right input");
             Check(Keys.Combo("ctrl+shift+esc")?.Length == 3 && Keys.Combo("ctrl+nokey") == null && Keys.Vk("f12") == 0x7B, "key names");
+            // 🧪 시스템 튜닝: 진짜 값은 읽기만, 바꾸고 되돌리는 것은 시험용 키(HKCU\Software\NowTest\ControlNow)로
+            const string testPath = @"Software\NowTest\ControlNow";
+            try
+            {
+                Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(testPath, false);
+                var rt = new RegTweak(Microsoft.Win32.Registry.CurrentUser, testPath, ("A", 0, Microsoft.Win32.RegistryValueKind.DWord), ("B", "x", Microsoft.Win32.RegistryValueKind.String));
+                var b0 = rt.Capture(); rt.Apply(); bool on0 = rt.IsApplied(); rt.Restore(b0);
+                bool gone;
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(testPath)) gone = k == null;
+                Check(on0 && gone, "registry tweak: key that did not exist is removed again on restore");
+                using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(testPath)) { k.SetValue("A", unchecked((int)0xFFFFFFFE), Microsoft.Win32.RegistryValueKind.DWord); k.SetValue("C", "keep"); }
+                var b1 = rt.Capture(); rt.Apply(); bool on1 = rt.IsApplied(); rt.Restore(b1);
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(testPath))
+                    Check(on1 && k != null && (int)k.GetValue("A") == unchecked((int)0xFFFFFFFE) && k.GetValueKind("A") == Microsoft.Win32.RegistryValueKind.DWord && k.GetValue("B") == null && (string)k.GetValue("C") == "keep",
+                        "registry tweak: exact original values back (changed value restored, added value removed, others untouched)");
+            }
+            finally { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(testPath, false); using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\NowTest", true)) if (k != null && k.SubKeyCount == 0 && k.ValueCount == 0) { k.Close(); Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(@"Software\NowTest", false); } }
+            var mouse = MouseAccelTweak.Read();
+            Check(mouse.Length == 3 && SysLabs.MouseAccel.Capture() == string.Join(",", mouse), $"read pointer acceleration only ({string.Join(",", mouse)})");
+            var usb = UsbSuspendTweak.Read(UsbSuspendTweak.Active());
+            Check(usb.ac <= 1 && usb.dc <= 1, $"read USB selective suspend of the active power plan only (AC {usb.ac}, DC {usb.dc})");
+            var gb = SysLabs.GameBar.Capture();
+            Check(gb.StartsWith("key="), "read Game Bar guide-button setting only");
+            var swn = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 50; i++) FastNap.Sleep(4); FastNap.Release();
+            double nap = swn.Elapsed.TotalMilliseconds / 50;
+            swn.Restart(); for (int i = 0; i < 20; i++) System.Threading.Thread.Sleep(8);
+            double slow = swn.Elapsed.TotalMilliseconds / 20;
+            Check(nap < 6.5, $"fast input poll waits {nap:0.0} ms per read (normal {slow:0.0} ms)");
             Cli.Out(ok ? "ALL PASS" : "SOME FAILED");
             return ok ? 0 : 1;
         }
@@ -159,6 +199,7 @@ namespace ControlNow
             Cli.Out("  run <" + I18n.T("동작") + ">                   " + I18n.T("동작을 지금 한 번 (예: run media:mute)"));
             Cli.Out("  macros                         " + I18n.T("매크로 목록"));
             Cli.Out("  profiles                       " + I18n.T("앱별 프로필 (기본 배치와 다른 버튼만)"));
+            Cli.Out("  labs [restore]                 " + I18n.T("실험 기능 상태 · restore 는 모두 끄고 바꾼 Windows 설정을 원래대로"));
         }
     }
 }

@@ -118,6 +118,7 @@ namespace ControlNow
         void Loop()
         {
             var sw = Stopwatch.StartNew(); double last = 0; int checkFg = 0, checkBattery = 59, lastConnected = -1;
+            bool fast = Labs.On(Labs.FastPoll);
             while (!_stop)
             {
                 double now = sw.Elapsed.TotalSeconds, dt = Math.Min(0.05, now - last); last = now;
@@ -136,9 +137,10 @@ namespace ControlNow
                 }
                 if (n != lastConnected) { if (lastConnected >= 0) Notice?.Invoke(n > lastConnected ? I18n.T("컨트롤러 연결됨") : I18n.T("컨트롤러 연결 끊김")); lastConnected = n; }
                 Connected = n;
-                if (++checkFg >= 30)
+                if (++checkFg >= (fast ? 60 : 30))
                 {
                     checkFg = 0;
+                    fast = Labs.On(Labs.FastPoll);
                     var fg = ForegroundProcess(out var full);
                     var prof = ProfileFor(fg);
                     if (prof != ActiveProfile) { ReleaseAll(); ActiveProfile = prof; Kit.Log("프로필: " + (prof.Length > 0 ? prof : "기본")); }
@@ -147,9 +149,12 @@ namespace ControlNow
                     if (++checkBattery >= 60) { checkBattery = 0; CheckBattery(); }
                 }
                 Process(merged, dt);
-                Thread.Sleep(n == 0 ? 500 : 8);   // 컨트롤러가 없으면 거의 쉰다
+                if (n == 0) Thread.Sleep(500);   // 컨트롤러가 없으면 거의 쉰다
+                else if (fast) FastNap.Sleep(4);   // 🧪 빠른 입력 읽기: 약 250 Hz
+                else { FastNap.Release(); Thread.Sleep(8); }   // 기본 타이머(15.6 ms)라 실제로는 약 64 Hz
             }
             ReleaseAll();
+            FastNap.Release();
         }
 
         // ── 배터리 부족 알림: 무선 컨트롤러가 '낮음' 이하로 떨어지면 한 번 (다시 오르면 다시 알릴 수 있음) ──

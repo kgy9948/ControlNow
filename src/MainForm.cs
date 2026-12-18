@@ -426,7 +426,35 @@ namespace ControlNow
             Lab(Labs.Gesture, "오른쪽 스틱 튕기기 제스처", "켜면 '스틱 · 트리거'에서 오른쪽 스틱 역할로 '튕기기 제스처'를 고를 수 있습니다. 스틱을 끝까지 튕기면 그 방향의 동작을 한 번 합니다 (아래에서 정함). 끄면 스크롤로 돌아갑니다.", null, RefreshPage);
             Lab(Labs.ClickRumble, "누를 때 진동", "버튼 동작이 실행될 때마다 컨트롤러가 짧게 떨려 눌렸음을 알려 줍니다. 배터리를 조금 더 씁니다.");
             Lab(Labs.Wrap, "화면 끝 넘기기", "스틱 마우스로 커서를 화면 끝까지 밀면 반대쪽 끝으로 넘어갑니다 (여러 모니터는 전체를 한 화면으로 봄). 일부 게임 · 원격 데스크톱에서는 이상하게 움직일 수 있습니다.");
+            Lab(Labs.FastPoll, "빠른 입력 읽기", "컨트롤러를 약 4 ms 마다 읽어(기본은 약 16 ms) 누른 뒤 반응까지의 지연을 줄입니다. 이 앱 안의 고해상도 타이머만 쓰고 시스템 전체 타이머는 바꾸지 않지만, CPU · 배터리를 조금 더 씁니다.");
             f.Controls.Add(c);
+
+            // 🧪 시스템 튜닝: Windows 설정을 바꿈 → 켤 때 경고, 원래 값 백업, 끄면 정확히 되돌림
+            var sc = new TCard("🧪 " + I18n.T("시스템 튜닝"), "Windows 설정을 바꾸는 실험 기능입니다. 켤 때 무엇을 바꾸는지 경고가 나오고, 바꾸기 전 값을 백업해 두었다가 끄면 정확히 되돌립니다.");
+            foreach (var tw in SysLabs.All)
+            {
+                var ck = new TCheck("🧪 ⚙ " + I18n.T(tw.Name)) { Checked = !_demo && Labs.On(tw.Id) && SysLabs.Changed(tw) };
+                bool busy = false;
+                ck.CheckedChanged += (s, e) =>
+                {
+                    if (busy || _demo) return;
+                    string err = null;
+                    if (ck.Checked) { if (!SysWarning(tw)) { busy = true; ck.Checked = false; busy = false; return; } err = SysLabs.Enable(tw); }
+                    else err = SysLabs.Disable(tw);
+                    if (err != null)
+                    {
+                        busy = true; ck.Checked = !ck.Checked; busy = false;
+                        Dialogs.Error(this, I18n.T(ck.Checked ? "원래 값으로 되돌리지 못했습니다. 백업은 그대로 남아 있으니 나중에 다시 끄거나 '모두 되돌리기'를 눌러 보세요." : "바꾸지 못해 원래대로 두었습니다.") + "\n\n" + err
+                            + (Kit.IsAdmin ? "" : "\n\n" + I18n.T("관리자 권한이 필요할 수 있습니다. 설정 › '관리자 권한으로 다시 시작' 뒤 다시 해 보세요.")));
+                    }
+                };
+                Full(sc, ck);
+                var d = Sub(I18n.T(tw.Desc));
+                d.Margin = new Padding(T.Dpi(30), 0, 0, T.Dpi(10));
+                sc.Body.Controls.Add(d, 0, sc.Body.RowCount++); sc.Body.SetColumnSpan(d, 2);
+            }
+            Full(sc, RevertAllRow());
+            f.Controls.Add(sc);
 
             if (_demo || Labs.On(Labs.Gesture))
             {
@@ -440,6 +468,42 @@ namespace ControlNow
                 }
                 f.Controls.Add(gc);
             }
+        }
+
+        /// <summary>켜기 전 경고: 무엇을 바꾸는지 · 생길 수 있는 문제 · 되돌리는 법. 위험이 큰 것은 문구 입력</summary>
+        bool SysWarning(SysTweak tw)
+        {
+            string Bullets(IEnumerable<string> xs) => string.Join("\n", xs.Select(x => "• " + I18n.T(x)));
+            string text = I18n.T("이 실험 기능은 Windows 설정을 바꿉니다. 읽어 보고 켜 주세요.")
+                + "\n\n" + I18n.T("바꾸는 값") + "\n" + Bullets(tw.Changes)
+                + "\n\n" + I18n.T("생길 수 있는 문제") + "\n" + Bullets(tw.Risks)
+                + "\n\n" + I18n.T("되돌리는 법") + "\n" + Bullets(new[] { "이 항목을 끄면 바꾸기 전 값(백업)으로 정확히 되돌립니다.", "'설정 › 실험실 › 모두 되돌리기' 또는 명령 줄 'controlnow labs restore' 로도 되돌립니다.", "ControlNow 를 지우기 전에 먼저 되돌려 주세요." });
+            string word = I18n.En ? "turn on" : "켭니다";
+            return Dialogs.Custom(this, "⚠ " + I18n.T(tw.Name), text, new[] { I18n.T("이해했고 켭니다"), I18n.T("취소") }, b =>
+            {
+                if (!tw.TypeConfirm) return;
+                var t = T.Cur;
+                var lbl = new Label { Text = I18n.F("위험이 조금 더 큰 항목입니다. 확인하려면 아래 칸에 '{0}' 를 입력하세요.", word), AutoSize = true, ForeColor = t.Warn, Font = t.Bold, BackColor = Color.Transparent, Margin = new Padding(0, T.Dpi(4), 0, T.Dpi(6)) };
+                var inp = new TInput(220);
+                b.Body.Controls.Add(lbl); b.Body.Controls.Add(inp);
+                b.CanClose = r => { bool ok = r != 0 || string.Equals(inp.Text.Trim(), word, StringComparison.OrdinalIgnoreCase); if (!ok) inp.Box.Focus(); return ok; };
+            }, 620) == 0;
+        }
+
+        /// <summary>'모두 되돌리기' 버튼 줄 (실험실 · 설정 둘 다)</summary>
+        Control RevertAllRow()
+        {
+            int n = _demo ? 0 : SysLabs.All.Count(SysLabs.Changed);
+            var btn = new TButton("모두 되돌리기", BtnKind.Normal, "");
+            btn.Click += (s, e) =>
+            {
+                if (_demo || !Dialogs.Confirm(this, I18n.T("실험 기능을 모두 끄고, 실험 기능이 바꾼 Windows 설정을 바꾸기 전 값으로 되돌릴까요?"), I18n.T("모두 되돌리기"), I18n.T("취소"))) return;
+                var errs = SysLabs.RestoreAll();
+                if (errs.Count == 0) Dialogs.Info(this, I18n.T("실험 기능을 모두 껐고, 바꾼 Windows 설정을 원래 값으로 되돌렸습니다."));
+                else Dialogs.Error(this, I18n.T("일부를 되돌리지 못했습니다 (백업은 남아 있음):") + "\n" + string.Join("\n", errs));
+                RefreshPage();
+            };
+            return L.Row(btn, L.Text(n > 0 ? I18n.F("실험 기능이 바꾼 Windows 설정 {0}개 (원래 값 백업됨)", n) : I18n.T("실험 기능이 바꾼 Windows 설정이 없습니다."), true));
         }
 
         // ── 설정 ──
@@ -462,6 +526,10 @@ namespace ControlNow
                 Full(c, L.Row(adm, L.Text("관리자로 실행된 창(작업 관리자 · 일부 게임 런처)도 조작하려면.", true)));
             }
             f.Controls.Add(c);
+
+            var lc = new TCard("실험실", "실험 기능을 모두 끄고, 실험 기능이 바꾼 Windows 설정을 원래 값으로 되돌립니다. ControlNow 를 지우기 전에 눌러 주세요.");
+            Full(lc, RevertAllRow());
+            f.Controls.Add(lc);
         }
 
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";

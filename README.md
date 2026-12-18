@@ -9,7 +9,8 @@
 - 스틱: 마우스(빠르기 · 가속 곡선 · 데드존) · 스크롤(휠 한 칸 단위 — 대부분의 앱에서 동작) · 방향키 · 없음
 - 버튼 17개마다 동작: 마우스 버튼 · 키/단축키(꾹 누르면 반복) · 글자 입력 · 매크로 · 미디어/볼륨 · 화면 밝기(노트북) · Windows(화상 키보드 · 작업 보기 · 바탕 화면 · 잠금 · 모니터 끄기 · 캡처 …) · 프로그램 실행 · ReNow · DeckNow
 - 앱별 프로필: 맨 앞 프로그램에 따라 버튼 배치 자동 전환 · 꾹 누르기 동작 · 정밀 모드(누르는 동안 커서 느리게) · 배터리 부족 알림
-- 실험실(기본 꺼짐): 커서 부드럽게 · 오른쪽 스틱 튕기기 제스처 · 누를 때 진동 · 화면 끝 넘기기
+- 실험실(기본 꺼짐): 커서 부드럽게 · 오른쪽 스틱 튕기기 제스처 · 누를 때 진동 · 화면 끝 넘기기 · 빠른 입력 읽기
+- 실험실 › 시스템 튜닝(기본 꺼짐, 켤 때 경고 · 원래 값 백업 · 끄면 정확히 되돌림): 가이드 버튼이 Xbox Game Bar 를 열지 않게 · Windows 포인터 가속 끄기 · USB 선택적 절전 끄기. '설정 › 실험실 › 모두 되돌리기' 또는 `controlnow labs restore`
 - 매크로: `key ctrl+c` · `down shift` · `up shift` · `text 안녕` · `wait 200` · `click left` · `move 100 0` · `wheel -120`
 - ReNow 연동: 리플레이 저장 · 최근 30초 · 버퍼 켜기/끄기 (ReNow 로컬 API)
 - DeckNow 연동: 폰처럼 PIN 으로 연결해 덱 버튼을 컨트롤러 버튼으로
@@ -24,6 +25,7 @@ controlnow bind Y key:ctrl+z
 controlnow bind RB renow:save
 controlnow run media:mute         # 동작을 지금 한 번
 controlnow profiles               # 앱별 프로필
+controlnow labs [restore]         # 실험 기능 상태 · 모두 끄고 바꾼 Windows 설정 되돌리기
 ```
 
 ## 앱 성격
