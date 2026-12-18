@@ -1,7 +1,7 @@
 # ControlNow 영어 표 (한국어 → English)
 상태	Status
 버튼	Buttons
-스틱 · 트리거	Sticks & triggers
+스틱 · 트리거	Sticks and triggers
 매크로	Macros
 연동	Integrations
 게임 컨트롤러로 PC 조작	Control the PC with a game controller
@@ -29,7 +29,7 @@ ControlNow 켜기	ControlNow on
 마우스 버튼	Mouse button
 키 · 단축키	Key / shortcut
 글자 입력	Type text
-미디어 · 볼륨	Media & volume
+미디어 · 볼륨	Media and volume
 화면 밝기	Brightness
 프로그램 실행	Run program
 DeckNow 버튼	DeckNow button
@@ -108,3 +108,102 @@ Windows 에 로그인하면 알림 영역에서 시작	Start in the notification
 ControlNow 켜짐 — 컨트롤러로 PC 를 조작합니다	ControlNow on — the controller drives the PC
 ControlNow 꺼짐 — 컨트롤러가 게임 · 앱에 그대로 갑니다	ControlNow off — the controller goes to games and apps as usual
 게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · ReNow · DeckNow	Control the PC with a game controller — mouse, keys, macros, volume, ReNow, DeckNow
+예: enter · ctrl+c · alt+tab · win+d · f5 (꾹 누르면 반복)	e.g. enter · ctrl+c · alt+tab · win+d · f5 (repeats when held)
+누를 때 입력할 글자	Text to type when pressed
+실행할 파일 · 주소	File or address to open
+DeckNow 버튼 id (연동 탭에서 확인)	DeckNow button id (see the Integrations tab)
+토큰을 받지 못했습니다	No token was received
+DeckNow 에 연결하지 못했습니다 (켜져 있나요?): 	Couldn't connect to DeckNow (is it running?): 
+페어링이 풀렸습니다. 다시 연결하세요.	The pairing was removed. Connect again.
+LB (왼쪽 범퍼)	LB (left bumper)
+RB (오른쪽 범퍼)	RB (right bumper)
+LT (왼쪽 트리거)	LT (left trigger)
+RT (오른쪽 트리거)	RT (right trigger)
+방향 ↑	D-pad ↑
+방향 ↓	D-pad ↓
+방향 ←	D-pad ←
+방향 →	D-pad →
+Back (보기)	Back (View)
+Start (메뉴)	Start (Menu)
+LS (왼쪽 스틱 누르기)	LS (left stick click)
+RS (오른쪽 스틱 누르기)	RS (right stick click)
+가이드 (Xbox 버튼)	Guide (Xbox button)
+1개 연결됨 · 배터리 보통	1 connected · battery medium
+왼쪽 스틱 = 마우스 · 오른쪽 스틱 = 스크롤 · A = 클릭 · B = 오른쪽 클릭 · X = 지우기 · Y = 화상 키보드 · 방향 = 방향키 · LB/RB = 뒤로/앞으로 · LT/RT = 볼륨 · Back = 작업 보기 · Start = Win 키 · RS = Enter	Left stick = mouse · right stick = scroll · A = click · B = right click · X = backspace · Y = on-screen keyboard · D-pad = arrow keys · LB/RB = back/forward · LT/RT = volume · Back = task view · Start = Win key · RS = Enter
+리플레이 녹화기 — 버튼에 'ReNow › 리플레이 저장'을 걸면 게임 중에도 컨트롤러로 저장합니다	Replay recorder — assign 'ReNow › Save replay' to a button to save from the controller, even in games
+● ReNow 가 켜져 있어 바로 연동됩니다.	● ReNow is running, so it works right away.
+○ ReNow 가 꺼져 있거나 로컬 API 가 꺼져 있습니다 (ReNow › 연동 · 공유).	○ ReNow isn't running or its local API is off (ReNow › Integrations & sharing).
+ReNow 받기	Get ReNow
+PC 컨트롤 덱 — 폰과 같은 방식으로 PIN 을 넣어 연결하면, 덱 버튼을 컨트롤러 버튼에 걸 수 있습니다	PC control deck — connect with a PIN, the same way as a phone, and assign deck buttons to controller buttons
+● 연결됨	● Connected
+○ 연결 안 됨 — DeckNow 창의 PIN 6자리를 넣으세요	○ Not connected — enter the 6-digit PIN from the DeckNow window
+● 연결됨 — 덱 버튼을 불러오세요	● Connected — now load the deck buttons
+DeckNow 받기	Get DeckNow
+기본 · 리플레이 저장	Main · Save replay
+기본 · 마이크 음소거	Main · Mute mic
+기본 · 디스코드	Main · Discord
+불러온 덱 버튼 {0}개: 	{0} deck buttons loaded: 
+● 덱 버튼 {0}개를 불러왔습니다 — '버튼' 탭에서 'DeckNow 버튼'으로 고르세요	● Loaded {0} deck buttons — pick them as 'DeckNow button' in the Buttons tab
+컨트롤러 {0}: {1}	Controller {0}: {1}
+연결됨	connected
+배터리 	battery 
+동작	action
+예: key:ctrl+c · mouse:left · macro:이름 · renow:save · deck:b1 · none	e.g. key:ctrl+c · mouse:left · macro:name · renow:save · deck:b1 · none
+알 수 없는 명령: {0}	Unknown command: {0}
+유선 · 모름	wired / unknown
+비었음	empty
+낮음	low
+보통	medium
+가득	full
+연결된 컨트롤러 · 배터리	Connected controllers and battery
+예: bind Y key:ctrl+z · bind X macro:인사 · bind RB renow:save	e.g. bind Y key:ctrl+z · bind X macro:Hello · bind RB renow:save
+동작을 지금 한 번 (예: run media:mute)	Run an action once now (e.g. run media:mute)
+매크로 목록	List macros
+컨트롤러 {0} 배터리가 거의 다 됐습니다 — 충전하세요	Controller {0} battery is almost empty — charge it
+컨트롤러 {0} 배터리가 부족합니다	Controller {0} battery is low
+정밀 모드 (누르는 동안 커서 느리게)	Precision mode (slow cursor while held)
+정밀 모드	Precision mode
+프로필: {0}	Profile: {0}
+앱별 프로필	Per-app profiles
+맨 앞 프로그램에 따라 버튼 배치를 바꿉니다. 목록에 없는 프로그램에서는 기본 배치를 씁니다.	Switch the button layout depending on the program in front. Programs not on any list use the default layout.
+새 프로필	New profile
+프로필 이름	Profile name
+고칠 배치	Layout to edit
+쓸 프로그램	Programs
+프로그램 이름을 쉼표로 구분 (예: vlc, chrome). 이 프로그램이 앞에 있으면 이 배치를 쓰고, 전체 화면이어도 자동 멈춤하지 않습니다.	Comma-separated program names (e.g. vlc, chrome). While one of these is in front this layout is used, and ControlNow doesn't auto-pause even in full screen.
+지금 앞에 있던 프로그램 넣기	Add the program that was in front
+ControlNow 창을 열기 전에 앞에 있던 프로그램을 찾지 못했습니다.	Couldn't find the program that was in front before the ControlNow window.
+프로필 지우기	Delete profile
+'{0}' 프로필을 지울까요?	Delete the '{0}' profile?
+최근 앞 프로그램: {0}	Last program in front: {0}
+'{0}' 프로필	'{0}' profile
+꾹 누르기 동작	Long-press actions
+버튼을 꾹 누르면 다른 동작을 합니다. 걸어 둔 버튼은 원래 동작을 뗄 때 하므로 끌기 · 키 반복은 되지 않습니다.	Holding a button does a different action. Buttons with a long-press action do their normal action on release, so dragging and key repeat don't work for them.
+초	 s
+꾹 누름으로 볼 시간	Long-press time
+'{0}' 프로필의 버튼을 모두 기본 배치와 같게 되돌릴까요?	Reset every button in the '{0}' profile to match the default layout?
+튕기기 제스처	Flick gestures
+정밀 모드 빠르기	Precision speed
+버튼에 'ControlNow › 정밀 모드'를 걸면, 누르는 동안 커서가 이 비율로 느려집니다 (작은 버튼 · 글자 사이 클릭용).	Assign 'ControlNow › Precision mode' to a button and the cursor slows to this ratio while it's held (for small buttons and clicking between letters).
+무선 컨트롤러 배터리가 부족하면 알리기	Notify when a wireless controller's battery is low
+앱별 프로필이 없습니다 (버튼 탭에서 만듦)	No per-app profiles (create them in the Buttons tab)
+앱별 프로필 (기본 배치와 다른 버튼만)	Per-app profiles (only buttons that differ from the default)
+실험실	Labs
+아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 ControlNow 동작에 아무 영향이 없습니다.	Features still being polished. All are off by default, and while off they don't affect ControlNow at all.
+주의	Caution
+실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.	Experimental features may be unstable, change, or be removed without notice. Turn them off if something goes wrong.
+실험 기능	Experimental features
+커서 부드럽게	Smooth cursor
+스틱 마우스 입력을 아주 짧게 평균 내어 손떨림과 급한 꺾임을 줄입니다. 커서가 조금 늦게 따라올 수 있습니다.	Averages the stick mouse input over a very short time to reduce jitter and sharp jerks. The cursor may lag slightly.
+오른쪽 스틱 튕기기 제스처	Right stick flick gestures
+켜면 '스틱 · 트리거'에서 오른쪽 스틱 역할로 '튕기기 제스처'를 고를 수 있습니다. 스틱을 끝까지 튕기면 그 방향의 동작을 한 번 합니다 (아래에서 정함). 끄면 스크롤로 돌아갑니다.	Lets you pick 'Flick gestures' as the right stick role in 'Sticks and triggers'. Flicking the stick all the way runs that direction's action once (set below). Turning it off goes back to scrolling.
+누를 때 진동	Vibrate on press
+버튼 동작이 실행될 때마다 컨트롤러가 짧게 떨려 눌렸음을 알려 줍니다. 배터리를 조금 더 씁니다.	The controller gives a short buzz each time a button action runs. Uses a bit more battery.
+화면 끝 넘기기	Screen edge wrap
+스틱 마우스로 커서를 화면 끝까지 밀면 반대쪽 끝으로 넘어갑니다 (여러 모니터는 전체를 한 화면으로 봄). 일부 게임 · 원격 데스크톱에서는 이상하게 움직일 수 있습니다.	Pushing the cursor past a screen edge with the stick wraps it to the opposite edge (multiple monitors count as one screen). It may behave oddly in some games and remote desktops.
+튕기기 제스처 동작	Flick gesture actions
+오른쪽 스틱 역할이 '튕기기 제스처'일 때 방향마다 할 일	What each direction does while the right stick role is 'Flick gestures'
+위로 튕기기	Flick up
+아래로 튕기기	Flick down
+왼쪽으로 튕기기	Flick left
+오른쪽으로 튕기기	Flick right

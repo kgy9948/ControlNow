@@ -23,8 +23,59 @@ namespace ControlNow
             [Pad.Up] = "key:up", [Pad.Down] = "key:down", [Pad.Left] = "key:left", [Pad.Right] = "key:right",
             [Pad.Back] = "system:taskview", [Pad.Start] = "key:win", [Pad.LS] = "mouse:middle", [Pad.RS] = "key:enter", [Pad.Guide] = "control:toggle",
         };
-        public static string Binding(Pad p) => Kit.Get("bind." + p, Defaults.TryGetValue(p, out var d) ? d : "none");
+        public static string Binding(Pad p) => Binding(ActiveProfile, p);
         public static void SetBinding(Pad p, string a) => Kit.Set("bind." + p, a);
+        static string GlobalBinding(Pad p) => Kit.Get("bind." + p, Defaults.TryGetValue(p, out var d) ? d : "none");
+        /// <summary>프로필(""=기본 배치)의 버튼 동작. 프로필에 없는 버튼은 기본 배치를 따름</summary>
+        public static string Binding(string profile, Pad p) => string.IsNullOrEmpty(profile) ? GlobalBinding(p) : Kit.Get("p." + profile + ".bind." + p, GlobalBinding(p));
+        public static void SetBinding(string profile, Pad p, string a) => Kit.Set(string.IsNullOrEmpty(profile) ? "bind." + p : "p." + profile + ".bind." + p, a);
+        /// <summary>꾹 누르기 동작 ("" · none = 없음). 걸려 있으면 원래 동작은 뗄 때 실행</summary>
+        internal static Dictionary<Pad, string> TestLong;   // selftest 전용 (설정을 건드리지 않고 꾹 누르기 시험)
+        public static string LongBinding(string profile, Pad p)
+        {
+            if (TestLong != null) return TestLong.TryGetValue(p, out var t) ? t : "";
+            var g = Kit.Get("long." + p, "");
+            return string.IsNullOrEmpty(profile) ? g : Kit.Get("p." + profile + ".long." + p, g);
+        }
+        public static void SetLongBinding(string profile, Pad p, string a) => Kit.Set(string.IsNullOrEmpty(profile) ? "long." + p : "p." + profile + ".long." + p, a == "none" || a == "" ? null : a);
+        public static bool HasLong(string a) => !string.IsNullOrEmpty(a) && a != "none";
+        public static double LongTime { get => Kit.GetNum("long.time", 0.5); set => Kit.Set("long.time", value); }
+        public static double PrecisionFactor { get => Kit.GetNum("mouse.precision", 0.3); set => Kit.Set("mouse.precision", value); }
+        public static bool BatteryAlert { get => Kit.GetBool("battery.alert", true); set => Kit.Set("battery.alert", value); }
+
+        // ── 앱별 프로필: 맨 앞 프로그램이 프로필의 앱 목록에 있으면 그 배치를 씀 ──
+        public static List<string> Profiles
+        {
+            get => Kit.Get("profiles", "").Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0).Distinct().ToList();
+            set => Kit.Set("profiles", string.Join("\n", value));
+        }
+        public static string ProfileApps(string name) => Kit.Get("p." + name + ".apps", "");
+        public static void SetProfileApps(string name, string apps) => Kit.Set("p." + name + ".apps", apps);
+        static List<string> SplitApps(string s) => s.Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Select(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? x.Substring(0, x.Length - 4) : x).Where(x => x.Length > 0).ToList();
+        /// <summary>프로세스 이름에 맞는 프로필 (없으면 "")</summary>
+        public static string ProfileFor(string process)
+        {
+            if (string.IsNullOrEmpty(process)) return "";
+            foreach (var n in Profiles)
+                if (SplitApps(ProfileApps(n)).Any(x => string.Equals(x, process, StringComparison.OrdinalIgnoreCase))) return n;
+            return "";
+        }
+        /// <summary>새 프로필: 지금 기본 배치를 그대로 복사해 시작</summary>
+        public static void CreateProfile(string name, string apps)
+        {
+            var list = Profiles; if (list.Contains(name)) return;
+            foreach (var p in Buttons) { Kit.Set("p." + name + ".bind." + p, GlobalBinding(p)); var l = Kit.Get("long." + p, ""); if (HasLong(l)) Kit.Set("p." + name + ".long." + p, l); }
+            SetProfileApps(name, apps);
+            list.Add(name); Profiles = list;
+        }
+        public static void DeleteProfile(string name)
+        {
+            foreach (var p in Buttons) { Kit.Set("p." + name + ".bind." + p, null); Kit.Set("p." + name + ".long." + p, null); }
+            Kit.Set("p." + name + ".apps", null);
+            var list = Profiles; list.Remove(name); Profiles = list;
+            if (ActiveProfile == name) ActiveProfile = "";
+        }
+        public static volatile string ActiveProfile = "";
         public static string LeftRole { get => Kit.Get("stick.left", "mouse"); set => Kit.Set("stick.left", value); }
         public static string RightRole { get => Kit.Get("stick.right", "scroll"); set => Kit.Set("stick.right", value); }
         public static double Speed { get => Kit.GetNum("mouse.speed", 1400); set => Kit.Set("mouse.speed", value); }     // 끝까지 밀 때 초당 px
@@ -41,6 +92,7 @@ namespace ControlNow
         public volatile bool Enabled = true;
         public volatile string PausedBy = "";     // 게임 중이면 그 프로그램 이름
         public PadState Last;
+        public volatile bool Precision;           // 정밀 모드 버튼을 누르고 있는 중
         public int Connected;
         public event Action<string> Notice;       // 켜짐 · 꺼짐 · 연결 등 알림
 
@@ -65,7 +117,7 @@ namespace ControlNow
 
         void Loop()
         {
-            var sw = Stopwatch.StartNew(); double last = 0; int checkFg = 0, lastConnected = -1;
+            var sw = Stopwatch.StartNew(); double last = 0; int checkFg = 0, checkBattery = 59, lastConnected = -1;
             while (!_stop)
             {
                 double now = sw.Elapsed.TotalSeconds, dt = Math.Min(0.05, now - last); last = now;
@@ -84,11 +136,39 @@ namespace ControlNow
                 }
                 if (n != lastConnected) { if (lastConnected >= 0) Notice?.Invoke(n > lastConnected ? I18n.T("컨트롤러 연결됨") : I18n.T("컨트롤러 연결 끊김")); lastConnected = n; }
                 Connected = n;
-                if (++checkFg >= 60) { checkFg = 0; PausedBy = AutoPause ? FullscreenGame() : ""; }
+                if (++checkFg >= 30)
+                {
+                    checkFg = 0;
+                    var fg = ForegroundProcess(out var full);
+                    var prof = ProfileFor(fg);
+                    if (prof != ActiveProfile) { ReleaseAll(); ActiveProfile = prof; Kit.Log("프로필: " + (prof.Length > 0 ? prof : "기본")); }
+                    // 프로필이 있는 앱은 컨트롤러로 조작하려고 등록한 것이므로 멈추지 않음
+                    PausedBy = AutoPause && prof.Length == 0 ? GameFor(fg, full) : "";
+                    if (++checkBattery >= 60) { checkBattery = 0; CheckBattery(); }
+                }
                 Process(merged, dt);
                 Thread.Sleep(n == 0 ? 500 : 8);   // 컨트롤러가 없으면 거의 쉰다
             }
             ReleaseAll();
+        }
+
+        // ── 배터리 부족 알림: 무선 컨트롤러가 '낮음' 이하로 떨어지면 한 번 (다시 오르면 다시 알릴 수 있음) ──
+        readonly int[] _battWarned = new int[4];
+        void CheckBattery()
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                if (!XInput.Read(i).Connected) { _battWarned[i] = 0; continue; }
+                int b = XInput.Battery(i);
+                if (b < 0) continue;
+                if (b >= 2) { _battWarned[i] = 0; continue; }
+                if (_battWarned[i] == 0 && BatteryAlert)
+                {
+                    _battWarned[i] = 1;
+                    Kit.Log($"컨트롤러 {i + 1} 배터리 부족 ({b})");
+                    Notice?.Invoke(I18n.F(b == 0 ? "컨트롤러 {0} 배터리가 거의 다 됐습니다 — 충전하세요" : "컨트롤러 {0} 배터리가 부족합니다", i + 1));
+                }
+            }
         }
 
         public bool Active => Enabled && PausedBy.Length == 0;
@@ -117,22 +197,38 @@ namespace ControlNow
             _comboFor = 0; _comboFired = false;
 
             bool active = Active;
+            string prof = ActiveProfile;
             foreach (var p in Buttons)
             {
                 bool now = (cur & p) != 0, was = (_prev & p) != 0;
-                string act = Binding(p);
+                string act = Binding(prof, p), lng = LongBinding(prof, p);
+                bool hasLong = HasLong(lng);
                 bool alwaysWorks = act == "control:toggle";   // 꺼져 있어도 켜기는 돼야 함
-                // Back · Start 는 뗄 때 동작 (둘을 같이 누르는 켜기 · 끄기와 헷갈리지 않게)
-                bool tapOnRelease = p == Pad.Back || p == Pad.Start;
+                // Back · Start 는 뗄 때 동작 (둘을 같이 누르는 켜기 · 끄기와 헷갈리지 않게). 꾹 누르기 동작이 걸린 버튼도 뗄 때
+                bool tapOnRelease = p == Pad.Back || p == Pad.Start || hasLong;
                 if (tapOnRelease)
                 {
-                    if (now && !was) _tapPending.Add(p);
-                    else if (!now && was && _tapPending.Remove(p) && (active || alwaysWorks)) { Actions.Press(act, _sink, this); Actions.Release(act, _sink); }
+                    if (now && !was) { _tapPending.Add(p); _heldFor[p] = 0; }
+                    else if (now && was && hasLong && _tapPending.Contains(p))
+                    {
+                        _heldFor[p] = (_heldFor.TryGetValue(p, out var hf) ? hf : 0) + dt;
+                        if (_heldFor[p] >= LongTime)
+                        {
+                            _tapPending.Remove(p);
+                            if (active || lng == "control:toggle") { Feedback(); Actions.Press(lng, _sink, this); Actions.Release(lng, _sink, this); }
+                        }
+                    }
+                    else if (!now && was)
+                    {
+                        _heldFor.Remove(p);
+                        if (_tapPending.Remove(p) && (active || alwaysWorks)) { Feedback(); Actions.Press(act, _sink, this); Actions.Release(act, _sink, this); }
+                    }
                     continue;
                 }
                 if (now && !was)
                 {
                     if (!active && !alwaysWorks) continue;
+                    Feedback();
                     Actions.Press(act, _sink, this);
                     if (Actions.IsHold(act)) _held[p] = act;
                     _heldFor[p] = 0; _nextRepeat[p] = 0.40;
@@ -150,7 +246,7 @@ namespace ControlNow
                 }
                 else if (!now && was)
                 {
-                    if (_held.TryGetValue(p, out var h)) { Actions.Release(h, _sink); _held.Remove(p); }
+                    if (_held.TryGetValue(p, out var h)) { Actions.Release(h, _sink, this); _held.Remove(p); }
                     _heldFor.Remove(p);
                 }
             }
@@ -159,7 +255,36 @@ namespace ControlNow
 
             // ── 스틱 ──
             Stick(LeftRole, s.LX, s.LY, dt, true);
-            Stick(RightRole, s.RX, s.RY, dt, false);
+            string rr = RightRole;
+            if (rr == "gesture" && !Labs.On(Labs.Gesture)) rr = "scroll";   // 실험실을 끄면 기본(스크롤)으로
+            Stick(rr, s.RX, s.RY, dt, false);
+        }
+
+        readonly double[] _smx = new double[2], _smy = new double[2];
+        bool _gestureArmed = true;
+
+        /// <summary>🧪 진동 피드백 (실험실이 켜져 있을 때만)</summary>
+        void Feedback() { if (Labs.On(Labs.ClickRumble) && _sink is SendInputSink) XInput.Rumble(0, 25, 14000); }
+
+        [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
+        [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+        [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+        /// <summary>🧪 화면 끝 넘기기: 커서가 전체 화면의 끝에 붙은 채 더 밀면 반대쪽 끝으로. 넘겼으면 true</summary>
+        static bool WrapCursor(int dx, int dy)
+        {
+            try
+            {
+                if (!GetCursorPos(out var c)) return false;
+                var vs = System.Windows.Forms.SystemInformation.VirtualScreen;
+                int x = c.X, y = c.Y; bool w = false;
+                if (dx < 0 && c.X <= vs.Left) { x = vs.Right - 2; w = true; }
+                else if (dx > 0 && c.X >= vs.Right - 1) { x = vs.Left + 1; w = true; }
+                if (dy < 0 && c.Y <= vs.Top) { y = vs.Bottom - 2; w = true; }
+                else if (dy > 0 && c.Y >= vs.Bottom - 1) { y = vs.Top + 1; w = true; }
+                if (w) SetCursorPos(x, y);
+                return w;
+            }
+            catch { return false; }
         }
 
         readonly Dictionary<string, ushort> _arrowHeld = new Dictionary<string, ushort>();
@@ -169,6 +294,15 @@ namespace ControlNow
             double mag = Math.Sqrt(x * x + y * y);
             double k = mag <= dz ? 0 : (mag - dz) / (1 - dz) / mag;   // 데드존 밖을 0..1 로 다시 맞춤
             double ax = x * k, ay = y * k;
+            if (role == "mouse" && Labs.On(Labs.Smooth))
+            {
+                // 🧪 커서 부드럽게: 스틱 값을 짧게(약 70ms) 평균 내어 손떨림 · 급한 꺾임을 줄임
+                double a = 1 - Math.Exp(-dt / 0.07);
+                int i = left ? 0 : 1;
+                _smx[i] += (ax - _smx[i]) * a; _smy[i] += (ay - _smy[i]) * a;
+                if (Math.Abs(_smx[i]) < 0.002 && Math.Abs(_smy[i]) < 0.002 && ax == 0 && ay == 0) { _smx[i] = 0; _smy[i] = 0; }
+                ax = _smx[i]; ay = _smy[i];
+            }
             switch (role)
             {
                 case "mouse":
@@ -176,9 +310,23 @@ namespace ControlNow
                     if (_now < _pauseMouseUntil) return;
                     double m = Math.Sqrt(ax * ax + ay * ay); if (m <= 0) return;
                     double sp = Math.Pow(Math.Min(1, m), Curve) * Speed * dt / m;
+                    if (Precision) sp *= Math.Max(0.05, Math.Min(1, PrecisionFactor));
                     _mx += ax * sp; _my -= ay * sp;
                     int ix = (int)_mx, iy = (int)_my; _mx -= ix; _my -= iy;
+                    if ((ix != 0 || iy != 0) && Labs.On(Labs.Wrap) && _sink is SendInputSink && WrapCursor(ix, iy)) break;
                     _sink.MouseMove(ix, iy);
+                    break;
+                }
+                case "gesture":
+                {
+                    // 🧪 스틱 튕기기: 가운데에서 끝까지 튕기면 그 방향 동작 한 번, 가운데로 돌아오면 다시
+                    double m = Math.Sqrt(x * x + y * y);
+                    if (m < 0.3) { _gestureArmed = true; break; }
+                    if (!_gestureArmed || m < 0.8) break;
+                    _gestureArmed = false;
+                    string dir = Math.Abs(x) > Math.Abs(y) ? (x > 0 ? "right" : "left") : (y > 0 ? "up" : "down");
+                    var act = Labs.GestureAction(dir);
+                    if (HasLong(act)) { Feedback(); Actions.Press(act, _sink, this); Actions.Release(act, _sink, this); }
                     break;
                 }
                 case "scroll":
@@ -217,8 +365,9 @@ namespace ControlNow
 
         public void ReleaseAll()
         {
-            foreach (var h in _held.Values.ToList()) Actions.Release(h, _sink);
-            _held.Clear(); _heldFor.Clear();
+            foreach (var h in _held.Values.ToList()) Actions.Release(h, _sink, this);
+            _held.Clear(); _heldFor.Clear(); _tapPending.Clear();
+            Precision = false;
             foreach (var a in _arrowHeld.Values.Where(v => v != 0).ToList()) _sink.Key(a, false);
             _arrowHeld.Clear();
         }
@@ -243,8 +392,10 @@ namespace ControlNow
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
         [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
 
-        public static string FullscreenGame()
+        /// <summary>맨 앞 창의 프로그램 이름 ("" = 바탕 화면 · 작업 표시줄 · 자기 자신 · 모름). full = 그 창이 화면을 꽉 채움</summary>
+        public static string ForegroundProcess(out bool full)
         {
+            full = false;
             try
             {
                 var h = GetForegroundWindow();
@@ -252,19 +403,29 @@ namespace ControlNow
                 var cls = new StringBuilder(64); GetClassName(h, cls, 64);
                 if (cls.ToString() == "WorkerW" || cls.ToString() == "Progman") return "";
                 GetWindowThreadProcessId(h, out int pid);
+                if (pid == System.Diagnostics.Process.GetCurrentProcess().Id) return "";
                 string name;
                 try { using (var p = System.Diagnostics.Process.GetProcessById(pid)) name = p.ProcessName; } catch { return ""; }
-                if (pid == System.Diagnostics.Process.GetCurrentProcess().Id) return "";
-                var list = GameList.Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim().Replace(".exe", "")).ToList();
-                if (list.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase))) return name;
-                if (!GetWindowRect(h, out var r)) return "";
-                var scr = System.Windows.Forms.Screen.FromHandle(h).Bounds;
-                bool full = r.L <= scr.Left && r.T <= scr.Top && r.R >= scr.Right && r.B >= scr.Bottom;
-                // 전체 화면 브라우저 · 동영상은 게임이 아님 (조작이 필요)
-                var notGames = new[] { "chrome", "msedge", "firefox", "whale", "vlc", "mpc-hc64", "PotPlayerMini64", "explorer", "ApplicationFrameHost" };
-                if (full && !notGames.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase))) return name;
+                if (GetWindowRect(h, out var r))
+                {
+                    var scr = System.Windows.Forms.Screen.FromHandle(h).Bounds;
+                    full = r.L <= scr.Left && r.T <= scr.Top && r.R >= scr.Right && r.B >= scr.Bottom;
+                }
+                return name;
             }
-            catch { }
+            catch { return ""; }
+        }
+
+        public static string FullscreenGame() { var n = ForegroundProcess(out var full); return GameFor(n, full); }
+
+        /// <summary>게임 중 자동 멈춤: 목록에 있는 프로그램이거나, 브라우저 · 동영상이 아닌 전체 화면 창이면 그 이름</summary>
+        static string GameFor(string name, bool full)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            if (SplitApps(GameList).Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase))) return name;
+            // 전체 화면 브라우저 · 동영상은 게임이 아님 (조작이 필요)
+            var notGames = new[] { "chrome", "msedge", "firefox", "whale", "vlc", "mpc-hc64", "PotPlayerMini64", "explorer", "ApplicationFrameHost" };
+            if (full && !notGames.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase))) return name;
             return "";
         }
     }

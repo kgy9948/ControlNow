@@ -24,9 +24,11 @@ namespace ControlNow
             AddPage("sticks", "스틱 · 트리거", "", BuildSticks);
             AddPage("macros", "매크로", "", BuildMacros);
             AddPage("link", "연동", "", BuildLink);
+            AddPage("labs", "실험실", "", BuildLabs);
             AddSettingsPage();
             ExtraSettings = BuildExtraSettings;
             EnsureTray();
+            WatchForeground();
             if (Engine.Instance != null) Engine.Instance.Notice += OnNotice;
             FormClosed += (s, e) => { _live.Dispose(); if (Engine.Instance != null) Engine.Instance.Notice -= OnNotice; if (Current == this) Current = null; };
         }
@@ -104,7 +106,9 @@ namespace ControlNow
                 if (eng == null) return;
                 var s = eng.Last;
                 conn.Text = eng.Connected == 0 ? I18n.T("연결된 컨트롤러가 없습니다") : I18n.F("{0}개 연결됨 · 배터리 {1}", eng.Connected, Program.BatteryText(s.Battery))
-                    + (eng.PausedBy.Length > 0 ? "   ·   " + I18n.F("게임 중이라 멈춤 ({0})", eng.PausedBy) : !eng.Enabled ? "   ·   " + I18n.T("꺼짐") : "");
+                    + (eng.PausedBy.Length > 0 ? "   ·   " + I18n.F("게임 중이라 멈춤 ({0})", eng.PausedBy) : !eng.Enabled ? "   ·   " + I18n.T("꺼짐") : "")
+                    + (Engine.ActiveProfile.Length > 0 ? "   ·   " + I18n.F("프로필: {0}", Engine.ActiveProfile) : "")
+                    + (eng.Precision ? "   ·   " + I18n.T("정밀 모드") : "");
                 var names = string.Join(" · ", Engine.Buttons.Where(b => (s.Buttons & b) != 0).Select(b => b.ToString()));
                 live.Text = (names.Length > 0 ? names : "—") + $"   L({s.LX:0.00}, {s.LY:0.00})  R({s.RX:0.00}, {s.RY:0.00})  LT {s.LT:0.00}  RT {s.RT:0.00}";
                 if (on.Checked != eng.Enabled) on.Checked = eng.Enabled;
@@ -128,51 +132,134 @@ namespace ControlNow
         }
 
         // ── 버튼 ──
+        static string _editProfile = "";   // 버튼 탭에서 고치는 배치 ("" = 기본 배치)
+
+        /// <summary>동작 고르기: 종류 콤보 + 값(콤보 · 입력). 바꿀 때마다 save("종류:값")</summary>
+        static Control ActionPicker(string current, Action<string> save, List<(string id, string label)> deckCache, List<string> macros)
+        {
+            var types = Actions.Types;
+            Actions.Split(current, out var ty, out var val);
+            var type = new TCombo(200, types.Select(x => (object)I18n.T(x.label)).ToArray());
+            type.SelectedIndex = Math.Max(0, Array.FindIndex(types, x => x.type == ty));
+            var holder = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty };
+            void Save(string a) { if (!_demo) save(a); }
+            void BuildValue(string cur)
+            {
+                holder.Controls.Clear();
+                var tt = types[Math.Max(0, type.SelectedIndex)];
+                string[] opts = tt.values ?? (tt.type == "macro" ? macros.ToArray() : tt.type == "deck" && deckCache.Count > 0 ? deckCache.Select(d => d.id).ToArray() : null);
+                if (opts != null && opts.Length > 0)
+                {
+                    var labels = opts.Select(o => (object)(tt.type == "deck" ? deckCache.First(d => d.id == o).label : tt.type == "macro" ? o : Actions.ValueLabel(tt.type, o))).ToArray();
+                    var cb = new TCombo(280, labels) { SelectedIndex = Math.Max(0, Array.IndexOf(opts, cur)) };
+                    cb.SelectedIndexChanged += (s, e) => Save(tt.type + ":" + opts[Math.Max(0, cb.SelectedIndex)]);
+                    holder.Controls.Add(cb);
+                    if (cur == null || Array.IndexOf(opts, cur) < 0) Save(tt.type + ":" + opts[0]);
+                }
+                else if (tt.type != "none" && tt.type != "control")
+                {
+                    var box = new TInput(280) { Text = cur ?? "" };
+                    box.Box.TextChanged += (s, e) => Save(tt.type + ":" + box.Text.Trim());
+                    holder.Controls.Add(box);
+                }
+                else if (cur == null) Save(tt.type == "control" ? "control:toggle" : "none");
+                if (!string.IsNullOrEmpty(tt.hint)) holder.Controls.Add(L.Text(tt.hint, true, 360));
+            }
+            type.SelectedIndexChanged += (s, e) => BuildValue(null);
+            BuildValue(val);
+            return L.Row(type, holder);
+        }
+
         void BuildButtons(FlowLayoutPanel f)
         {
             Header(f, "버튼 배치", "버튼마다 할 일을 고릅니다. 마우스 버튼 · 키는 누르는 동안 눌린 채로, 키 하나짜리는 꾹 누르면 반복합니다.");
-            var types = Actions.Types;
             var deckCache = DeckCache();
             var macros = Macros.All.Keys.ToList();
-            var c = new TCard(null);
+            var profiles = _demo && Engine.Profiles.Count == 0 ? new List<string> { "VLC" } : Engine.Profiles;
+            if (_editProfile.Length > 0 && !profiles.Contains(_editProfile)) _editProfile = "";
+            string prof = _editProfile;
+
+            // 앱별 프로필
+            var pc = new TCard("앱별 프로필", "맨 앞 프로그램에 따라 버튼 배치를 바꿉니다. 목록에 없는 프로그램에서는 기본 배치를 씁니다.");
+            var names = new List<string> { "" }; names.AddRange(profiles);
+            var pick = new TCombo(240, names.Select(n => (object)(n.Length == 0 ? I18n.T("기본 배치") : n)).ToArray()) { SelectedIndex = Math.Max(0, names.IndexOf(prof)) };
+            pick.SelectedIndexChanged += (s, e) => { _editProfile = names[Math.Max(0, pick.SelectedIndex)]; RefreshPage(); };
+            var add = new TButton("새 프로필", BtnKind.Normal, "");
+            add.Click += (s, e) =>
+            {
+                var n = Dialogs.Input(this, "프로필 이름", "", "새 프로필");
+                n = (n ?? "").Trim().Replace("\n", " ").Replace(".", " ");
+                if (n.Length == 0) return;
+                if (Engine.Profiles.Contains(n)) { Dialogs.Info(this, "같은 이름이 있습니다."); return; }
+                if (!_demo) Engine.CreateProfile(n, "");
+                _editProfile = n; RefreshPage();
+            };
+            Row(pc, "고칠 배치", L.Row(pick, add));
+            if (prof.Length > 0)
+            {
+                var apps = new TInput(420) { Text = _demo ? "vlc, PotPlayerMini64" : Engine.ProfileApps(prof) };
+                apps.Box.TextChanged += (s, e) => { if (!_demo) Engine.SetProfileApps(prof, apps.Text); };
+                Row(pc, "쓸 프로그램", L.Stack(apps, L.Text("프로그램 이름을 쉼표로 구분 (예: vlc, chrome). 이 프로그램이 앞에 있으면 이 배치를 쓰고, 전체 화면이어도 자동 멈춤하지 않습니다.", true)));
+                var cur = new TButton("지금 앞에 있던 프로그램 넣기", BtnKind.Normal, "");
+                cur.Click += (s, e) =>
+                {
+                    var last = _lastForeground;
+                    if (last.Length == 0) { Dialogs.Info(this, "ControlNow 창을 열기 전에 앞에 있던 프로그램을 찾지 못했습니다."); return; }
+                    var list = apps.Text.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+                    if (!list.Any(x => string.Equals(x, last, StringComparison.OrdinalIgnoreCase))) list.Add(last);
+                    apps.Text = string.Join(", ", list);
+                };
+                var del = new TButton("프로필 지우기", BtnKind.Normal, "");
+                del.Click += (s, e) =>
+                {
+                    if (!Dialogs.Confirm(this, I18n.F("'{0}' 프로필을 지울까요?", prof), "지우기", "취소", true)) return;
+                    if (!_demo) Engine.DeleteProfile(prof);
+                    _editProfile = ""; RefreshPage();
+                };
+                Full(pc, L.Row(cur, del, L.Text(_lastForeground.Length > 0 ? I18n.F("최근 앞 프로그램: {0}", _lastForeground) : "", true)));
+            }
+            f.Controls.Add(pc);
+
+            var c = new TCard(prof.Length == 0 ? I18n.T("기본 배치") : I18n.F("'{0}' 프로필", prof));
             foreach (var p in Engine.Buttons)
             {
                 var pad = p;
-                Actions.Split(Engine.Binding(p), out var ty, out var val);
-                var type = new TCombo(200, types.Select(x => (object)I18n.T(x.label)).ToArray());
-                type.SelectedIndex = Math.Max(0, Array.FindIndex(types, x => x.type == ty));
-                var holder = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty };
-                void Save(string a) { if (!_demo) Engine.SetBinding(pad, a); }
-                void BuildValue(string current)
-                {
-                    holder.Controls.Clear();
-                    var tt = types[Math.Max(0, type.SelectedIndex)];
-                    string[] opts = tt.values ?? (tt.type == "macro" ? macros.ToArray() : tt.type == "deck" && deckCache.Count > 0 ? deckCache.Select(d => d.id).ToArray() : null);
-                    if (opts != null && opts.Length > 0)
-                    {
-                        var labels = opts.Select(o => (object)(tt.type == "deck" ? deckCache.First(d => d.id == o).label : tt.type == "macro" ? o : Actions.ValueLabel(tt.type, o))).ToArray();
-                        var cb = new TCombo(280, labels) { SelectedIndex = Math.Max(0, Array.IndexOf(opts, current)) };
-                        cb.SelectedIndexChanged += (s, e) => Save(tt.type + ":" + opts[Math.Max(0, cb.SelectedIndex)]);
-                        holder.Controls.Add(cb);
-                        if (current == null || Array.IndexOf(opts, current) < 0) Save(tt.type + ":" + opts[0]);
-                    }
-                    else if (tt.type != "none" && tt.type != "control")
-                    {
-                        var box = new TInput(280) { Text = current ?? "" };
-                        box.Box.TextChanged += (s, e) => Save(tt.type + ":" + box.Text.Trim());
-                        holder.Controls.Add(box);
-                    }
-                    else if (current == null) Save(tt.type == "control" ? "control:toggle" : "none");
-                    if (!string.IsNullOrEmpty(tt.hint)) holder.Controls.Add(L.Text(tt.hint, true, 360));
-                }
-                type.SelectedIndexChanged += (s, e) => BuildValue(null);
-                BuildValue(val);
-                Row(c, PadName(p), L.Row(type, holder));
+                Row(c, PadName(p), ActionPicker(Engine.Binding(prof, p), a => Engine.SetBinding(prof, pad, a), deckCache, macros));
             }
             f.Controls.Add(c);
+
+            // 꾹 누르기 동작
+            var lc = new TCard("꾹 누르기 동작", "버튼을 꾹 누르면 다른 동작을 합니다. 걸어 둔 버튼은 원래 동작을 뗄 때 하므로 끌기 · 키 반복은 되지 않습니다.");
+            var lt = new TSlider(25, 150, 320) { Value = (int)Math.Round(Engine.LongTime * 100), Format = v => (v / 100.0).ToString("0.00") + I18n.T("초") };
+            lt.ValueChanged += (s, e) => { if (!_demo) Engine.LongTime = lt.Value / 100.0; };
+            Row(lc, "꾹 누름으로 볼 시간", lt);
+            foreach (var p in Engine.Buttons)
+            {
+                if (p == Pad.Guide) continue;
+                var pad = p;
+                var curLong = _demo && p == Pad.A ? "mouse:right" : Engine.LongBinding(prof, p);
+                Row(lc, PadName(p), ActionPicker(Engine.HasLong(curLong) ? curLong : "none", a => Engine.SetLongBinding(prof, pad, a), deckCache, macros));
+            }
+            f.Controls.Add(lc);
+
             var reset = new TButton("모두 기본값으로", BtnKind.Normal, "");
-            reset.Click += (s, e) => { if (Dialogs.Confirm(this, "모든 버튼을 기본 배치로 되돌릴까요?", "되돌리기")) { if (!_demo) foreach (var p in Engine.Buttons) Kit.Set("bind." + p, null); RefreshPage(); } };
+            reset.Click += (s, e) =>
+            {
+                if (!Dialogs.Confirm(this, prof.Length == 0 ? "모든 버튼을 기본 배치로 되돌릴까요?" : I18n.F("'{0}' 프로필의 버튼을 모두 기본 배치와 같게 되돌릴까요?", prof), "되돌리기")) return;
+                if (!_demo) foreach (var p in Engine.Buttons) { Kit.Set(prof.Length == 0 ? "bind." + p : "p." + prof + ".bind." + p, null); Kit.Set(prof.Length == 0 ? "long." + p : "p." + prof + ".long." + p, null); }
+                RefreshPage();
+            };
             var rc = new TCard(null); Full(rc, L.Row(reset)); f.Controls.Add(rc);
+        }
+
+        // 앱별 프로필에 넣을 '앞에 있던 프로그램' (ControlNow 창이 앞에 오기 전)
+        static string _lastForeground = "";
+        static readonly Timer _fgWatch = new Timer { Interval = 1000 };
+        static void WatchForeground()
+        {
+            if (_fgWatch.Enabled) return;
+            _fgWatch.Tick += (s, e) => { var n = Engine.ForegroundProcess(out _); if (n.Length > 0) _lastForeground = n; };
+            _fgWatch.Start();
         }
 
         static List<(string id, string label)> DeckCache() =>
@@ -184,11 +271,15 @@ namespace ControlNow
             Header(f, "스틱 · 트리거", "스틱마다 역할과 빠르기를 정합니다.");
             var roles = new[] { "mouse", "scroll", "arrows", "none" };
             object[] roleNames = { I18n.T("마우스"), I18n.T("스크롤"), I18n.T("방향키"), I18n.T("없음") };
+            // 🧪 스틱 튕기기는 실험실에서 켰을 때만 오른쪽 스틱에 고를 수 있음
+            bool gesture = Labs.On(Labs.Gesture);
+            var rroles = gesture ? roles.Concat(new[] { "gesture" }).ToArray() : roles;
+            var rnames = gesture ? roleNames.Concat(new object[] { "🧪 " + I18n.T("튕기기 제스처") }).ToArray() : roleNames;
             var c = new TCard("역할");
             var l = new TCombo(200, roleNames) { SelectedIndex = Math.Max(0, Array.IndexOf(roles, Engine.LeftRole)) };
-            var r = new TCombo(200, roleNames) { SelectedIndex = Math.Max(0, Array.IndexOf(roles, Engine.RightRole)) };
+            var r = new TCombo(200, rnames) { SelectedIndex = Math.Max(0, Array.IndexOf(rroles, Engine.RightRole)) };
             l.SelectedIndexChanged += (s, e) => { if (!_demo) Engine.LeftRole = roles[l.SelectedIndex]; };
-            r.SelectedIndexChanged += (s, e) => { if (!_demo) Engine.RightRole = roles[r.SelectedIndex]; };
+            r.SelectedIndexChanged += (s, e) => { if (!_demo) Engine.RightRole = rroles[r.SelectedIndex]; };
             Row(c, "왼쪽 스틱", l); Row(c, "오른쪽 스틱", r);
             f.Controls.Add(c);
             var m = new TCard("마우스");
@@ -201,6 +292,9 @@ namespace ControlNow
             var dz = new TSlider(5, 40, 320) { Value = (int)Math.Round(Engine.Deadzone * 100) };
             dz.ValueChanged += (s, e) => { if (!_demo) Engine.Deadzone = dz.Value / 100.0; };
             Row(m, "데드존", L.Stack(dz, L.Text("스틱을 놓아도 커서가 조금씩 움직이면 올리세요.", true)));
+            var pr = new TSlider(5, 90, 320) { Value = (int)Math.Round(Engine.PrecisionFactor * 100), Format = v => v + "%" };
+            pr.ValueChanged += (s, e) => { if (!_demo) Engine.PrecisionFactor = pr.Value / 100.0; };
+            Row(m, "정밀 모드 빠르기", L.Stack(pr, L.Text("버튼에 'ControlNow › 정밀 모드'를 걸면, 누르는 동안 커서가 이 비율로 느려집니다 (작은 버튼 · 글자 사이 클릭용).", true)));
             f.Controls.Add(m);
             var sc = new TCard("스크롤");
             var ss = new TSlider(2, 40, 320) { Value = (int)Engine.ScrollSpeed, Format = v => v.ToString() };
@@ -301,6 +395,53 @@ namespace ControlNow
             catch (Exception ex) { status.Text = ex.Message; }
         }
 
+        // ── 실험실 ──
+        void BuildLabs(FlowLayoutPanel f)
+        {
+            var t = T.Cur;
+            Header(f, "실험실", "아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 ControlNow 동작에 아무 영향이 없습니다.");
+            var warn = new TCard("주의");
+            var wl = L.Text(I18n.T(Labs.Warning), false, 640); wl.ForeColor = t.Warn; wl.Font = t.Bold;
+            Full(warn, wl);
+            f.Controls.Add(warn);
+
+            var c = new TCard("실험 기능");
+            void Lab(string key, string name, string desc, string confirm = null, Action changed = null)
+            {
+                var ck = new TCheck("🧪 " + I18n.T(name)) { Checked = _demo ? key == Labs.Gesture : Labs.On(key) };
+                bool busy = false;
+                ck.CheckedChanged += (s, e) =>
+                {
+                    if (busy || _demo) return;
+                    if (ck.Checked && confirm != null && !Dialogs.Confirm(this, confirm, "켜기", "취소", true)) { busy = true; ck.Checked = false; busy = false; return; }
+                    Labs.Set(key, ck.Checked);
+                    changed?.Invoke();
+                };
+                Full(c, ck);
+                var d = Sub(I18n.T(desc));
+                d.Margin = new Padding(T.Dpi(30), 0, 0, T.Dpi(10));
+                c.Body.Controls.Add(d, 0, c.Body.RowCount++); c.Body.SetColumnSpan(d, 2);
+            }
+            Lab(Labs.Smooth, "커서 부드럽게", "스틱 마우스 입력을 아주 짧게 평균 내어 손떨림과 급한 꺾임을 줄입니다. 커서가 조금 늦게 따라올 수 있습니다.");
+            Lab(Labs.Gesture, "오른쪽 스틱 튕기기 제스처", "켜면 '스틱 · 트리거'에서 오른쪽 스틱 역할로 '튕기기 제스처'를 고를 수 있습니다. 스틱을 끝까지 튕기면 그 방향의 동작을 한 번 합니다 (아래에서 정함). 끄면 스크롤로 돌아갑니다.", null, RefreshPage);
+            Lab(Labs.ClickRumble, "누를 때 진동", "버튼 동작이 실행될 때마다 컨트롤러가 짧게 떨려 눌렸음을 알려 줍니다. 배터리를 조금 더 씁니다.");
+            Lab(Labs.Wrap, "화면 끝 넘기기", "스틱 마우스로 커서를 화면 끝까지 밀면 반대쪽 끝으로 넘어갑니다 (여러 모니터는 전체를 한 화면으로 봄). 일부 게임 · 원격 데스크톱에서는 이상하게 움직일 수 있습니다.");
+            f.Controls.Add(c);
+
+            if (_demo || Labs.On(Labs.Gesture))
+            {
+                var gc = new TCard("🧪 " + I18n.T("튕기기 제스처 동작"), "오른쪽 스틱 역할이 '튕기기 제스처'일 때 방향마다 할 일");
+                var deckCache = DeckCache(); var macros = Macros.All.Keys.ToList();
+                string[] dirNames = { "위로 튕기기", "아래로 튕기기", "왼쪽으로 튕기기", "오른쪽으로 튕기기" };
+                for (int i = 0; i < Labs.Dirs.Length; i++)
+                {
+                    var dir = Labs.Dirs[i];
+                    Row(gc, dirNames[i], ActionPicker(Labs.GestureAction(dir), a => Labs.SetGestureAction(dir, a), deckCache, macros));
+                }
+                f.Controls.Add(gc);
+            }
+        }
+
         // ── 설정 ──
         void BuildExtraSettings(FlowLayoutPanel f)
         {
@@ -311,6 +452,9 @@ namespace ControlNow
             var rum = new TCheck("켜고 끌 때 진동으로 알리기") { Checked = Engine.RumbleOn };
             rum.CheckedChanged += (s, e) => { if (!_demo) Engine.RumbleOn = rum.Checked; };
             Full(c, rum);
+            var bat = new TCheck("무선 컨트롤러 배터리가 부족하면 알리기") { Checked = Engine.BatteryAlert };
+            bat.CheckedChanged += (s, e) => { if (!_demo) Engine.BatteryAlert = bat.Checked; };
+            Full(c, bat);
             if (!Kit.IsAdmin)
             {
                 var adm = new TButton("관리자 권한으로 다시 시작", BtnKind.Normal, "");

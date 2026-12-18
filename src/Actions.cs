@@ -30,7 +30,7 @@ namespace ControlNow
             ("app", "프로그램 실행", "실행할 파일 · 주소", null),
             ("renow", "ReNow", "", new[] { "save", "save30", "toggle" }),
             ("deck", "DeckNow 버튼", "DeckNow 버튼 id (연동 탭에서 확인)", null),
-            ("control", "ControlNow", "", new[] { "toggle", "pause-mouse" }),
+            ("control", "ControlNow", "", new[] { "toggle", "pause-mouse", "precision" }),
         };
 
         public static string ValueLabel(string type, string v)
@@ -47,6 +47,7 @@ namespace ControlNow
                 case "system:explorer": return I18n.T("파일 탐색기"); case "system:settings": return I18n.T("Windows 설정"); case "system:screenshot": return I18n.T("화면 캡처 (Win+Shift+S)");
                 case "renow:save": return I18n.T("리플레이 저장"); case "renow:save30": return I18n.T("최근 30초 저장"); case "renow:toggle": return I18n.T("버퍼 켜기 · 끄기");
                 case "control:toggle": return I18n.T("ControlNow 켜기 · 끄기"); case "control:pause-mouse": return I18n.T("스틱 마우스 잠깐 멈춤");
+                case "control:precision": return I18n.T("정밀 모드 (누르는 동안 커서 느리게)");
             }
             return v;
         }
@@ -69,7 +70,7 @@ namespace ControlNow
         }
 
         /// <summary>누를 때 · 뗄 때 이어서 하는 동작인가 (마우스 버튼 · 키는 누르는 동안 눌린 채)</summary>
-        public static bool IsHold(string action) { Split(action, out var t, out _); return t == "mouse" || t == "key"; }
+        public static bool IsHold(string action) { Split(action, out var t, out var v); return t == "mouse" || t == "key" || t == "control" && v == "precision"; }
 
         // ── 실행 ──
         public static void Press(string action, ISink sink, Engine eng)
@@ -87,14 +88,15 @@ namespace ControlNow
                 case "app": if (v.Length > 0) Kit.Open(Environment.ExpandEnvironmentVariables(v)); break;
                 case "renow": Integrations.ReNow(v); break;
                 case "deck": Integrations.Deck(v); break;
-                case "control": if (v == "toggle") eng?.Toggle(); else if (v == "pause-mouse") eng?.PauseMouse(); break;
+                case "control": if (v == "toggle") eng?.Toggle(); else if (v == "pause-mouse") eng?.PauseMouse(); else if (v == "precision" && eng != null) eng.Precision = true; break;
             }
         }
 
-        public static void Release(string action, ISink sink)
+        public static void Release(string action, ISink sink, Engine eng = null)
         {
             Split(action, out var t, out var v);
             if (t == "mouse") sink.MouseButton(v, false);
+            else if (t == "control" && v == "precision" && eng != null) eng.Precision = false;
             else if (t == "key") { var vks = Keys.Combo(v); if (vks != null) foreach (var k in vks.Reverse()) sink.Key(k, false); }
         }
 

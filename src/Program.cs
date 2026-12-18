@@ -60,6 +60,14 @@ namespace ControlNow
                         Actions.Press(a[0], new SendInputSink(), null); Actions.Release(a[0], new SendInputSink());
                         System.Threading.Thread.Sleep(1500);   // 매크로 · 연동이 끝날 시간
                         return 0;
+                    case "profiles":
+                        if (Engine.Profiles.Count == 0) { Cli.Out(I18n.T("앱별 프로필이 없습니다 (버튼 탭에서 만듦)")); return 0; }
+                        foreach (var n in Engine.Profiles)
+                        {
+                            Cli.Out("[" + n + "]  " + I18n.T("쓸 프로그램") + ": " + Engine.ProfileApps(n));
+                            foreach (var p in Engine.Buttons) { var b = Engine.Binding(n, p); if (b != Engine.Binding("", p)) Cli.Out($"  {p,-6} {b}"); }
+                        }
+                        return 0;
                     case "macros":
                         foreach (var m in Macros.All) Cli.Out("[" + m.Key + "]\n  " + m.Value.Replace("\n", "\n  "));
                         return 0;
@@ -114,6 +122,24 @@ namespace ControlNow
             Check(sink.Log.Count == 0 && e.Enabled, "Back pressed slightly before Start, released early: nothing happens");
             sink.Log.Clear(); Run(P(Pad.Back), 0.1); Run(P(), 0.05);
             Check(Has("key 91 down") && Has("key 9 down") && Has("key 91 up"), "Back tapped alone = task view (Win+Tab) on release");
+            // 정밀 모드: 누르는 동안 커서가 느려짐
+            sink.Log.Clear(); Actions.Press("control:precision", sink, e); Run(P(lx: 1), 0.5);
+            int pmx = sink.Log.Where(x => x.StartsWith("move ")).Sum(x => int.Parse(x.Substring(5).Split(',')[0]));
+            Actions.Release("control:precision", sink, e);
+            Check(e.Precision == false && pmx > 0 && pmx < mx * (Engine.PrecisionFactor + 0.1), $"precision mode slows the cursor ({pmx} px vs {mx} px)");
+            // 꾹 누르기: 짧게 = 원래 동작(뗄 때), 길게 = 꾹 누르기 동작 (원래 동작은 안 함)
+            Engine.TestLong = new Dictionary<Pad, string> { [Pad.A] = "key:esc" };
+            try
+            {
+                Run(P(), 0.05); sink.Log.Clear(); Run(P(Pad.A), 0.1);
+                bool noneWhileHeld = sink.Log.Count == 0;
+                Run(P(), 0.05);
+                Check(noneWhileHeld && Has("mouse left down") && Has("mouse left up") && !Has("key 27 down"), "long-press set: short tap = normal action on release");
+                sink.Log.Clear(); Run(P(Pad.A), Engine.LongTime + 0.1); Run(P(), 0.05);
+                Check(Has("key 27 down") && Has("key 27 up") && !Has("mouse left down"), "long-press set: holding = long action only");
+            }
+            finally { Engine.TestLong = null; }
+            Check(Engine.ProfileFor("") == "", "no foreground program = default layout");
             var bad = Macros.Check("key ctrl+c\nwait 100\ntext 안녕\nclick left\nmove 10 -5\nwheel -120\nfoo bar");
             Check(bad.Count == 1 && bad[0] == 7, "macro checker flags only the bad line");
             var ms = new RecordSink(); foreach (var line in "key ctrl+c\ntext 가\nclick right".Split('\n')) Macros.Step(line, ms);
@@ -132,6 +158,7 @@ namespace ControlNow
             Cli.Out("  bind <" + I18n.T("버튼") + "> <" + I18n.T("동작") + ">          " + I18n.T("예: bind Y key:ctrl+z · bind X macro:인사 · bind RB renow:save"));
             Cli.Out("  run <" + I18n.T("동작") + ">                   " + I18n.T("동작을 지금 한 번 (예: run media:mute)"));
             Cli.Out("  macros                         " + I18n.T("매크로 목록"));
+            Cli.Out("  profiles                       " + I18n.T("앱별 프로필 (기본 배치와 다른 버튼만)"));
         }
     }
 }
