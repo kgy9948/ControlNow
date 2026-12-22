@@ -19,6 +19,8 @@ namespace ControlNow
             {
                 Name = "ControlNow", Repo = "kgy9948/ControlNow", Brand = Color.FromArgb(0x9B, 0x4D, 0xFF),
                 DescKo = "게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · ReNow · DeckNow", DescEn = "Control the PC with a game controller — mouse, keys, macros, volume, ReNow, DeckNow",
+                UpdateKo = "설치하는 몇 초 동안 컨트롤러로 PC 를 조작할 수 없습니다. 마우스나 키보드를 옆에 두세요. 버튼 설정은 그대로입니다.",
+                UpdateEn = "You cannot control the PC with your controller for a few seconds, so keep a mouse or keyboard at hand. Your button mappings are kept.",
                 NeedsAdmin = false, ExtraThemes = false, Cli = true,
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
