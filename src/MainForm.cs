@@ -41,7 +41,7 @@ namespace ControlNow
         void EnsureTray()
         {
             if (_tray != null) return;
-            _tray = new NotifyIcon { Icon = Icon, Text = "ControlNow", Visible = !_demo };
+            _tray = new NotifyIcon { Icon = Icon, Text = "ControlNow", Visible = !_demo }; NoFlicker.KeepTrayIcon(_tray);
             var m = new ContextMenuStrip();
             m.Items.Add(I18n.T("열기"), null, (s, e) => ShowMain());
             m.Items.Add(I18n.T("켜기 · 끄기"), null, (s, e) => Engine.Instance?.Toggle());
@@ -54,7 +54,7 @@ namespace ControlNow
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; BeginInvoke(new Action(Hide)); return; }
+            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; NoFlicker.HideAtStart(this); return; }
             MaybeFirstRun();
         }
 
