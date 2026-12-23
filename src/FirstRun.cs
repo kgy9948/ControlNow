@@ -70,7 +70,7 @@ namespace ControlNow
             string keep = Kit.Get("theme", "auto");
             try
             {
-                foreach (var th in new[] { "light", "dark" })
+                foreach (var th in new[] { "light", "dark", "claude-light" })
                 {
                     Kit.Set("theme", th); Kit.ApplyTheme();
                     for (int i = 0; i < WizardForm.Steps.Length; i++)
@@ -285,7 +285,7 @@ namespace ControlNow
             MinimumSize = new Size(Math.Min(T.Dpi(720), wa.Width - 40), Math.Min(T.Dpi(520), wa.Height - 40));
             KeyPreview = true;
 
-            _bottom = new Panel { Dock = DockStyle.Bottom, Height = T.Fh(70), BackColor = Kit.Mix(t.Window, t.Text, t.Dark ? 0.04 : 0.03), Padding = new Padding(T.Dpi(24), T.Dpi(12), T.Dpi(18), T.Dpi(12)) };
+            _bottom = new Panel { Dock = DockStyle.Bottom, Height = Math.Max(T.Fh(70), T.Ch(32) + T.Dpi(30)), BackColor = Kit.Mix(t.Window, t.Text, t.Dark ? 0.04 : 0.03), Padding = new Padding(T.Dpi(24), T.Dpi(12), T.Dpi(18), T.Dpi(12)) };
             _btns = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, BackColor = Color.Transparent, Padding = new Padding(0, T.Dpi(4), 0, 0) };
             _hint = new Label { Dock = DockStyle.Fill, ForeColor = t.SubText, Font = t.Small, BackColor = Color.Transparent, TextAlign = ContentAlignment.MiddleLeft,
                 Text = I18n.T("🎮 방향 · 왼쪽 스틱 = 이동 · ←→ = 값 바꾸기 · A = 고르기 · B = 뒤로 · Y = 건너뛰기 · Start = 다음") + "\n" + I18n.T("⌨ ↑↓ · Tab = 이동 · ←→ = 값 바꾸기 · Enter · Space = 고르기 · PageUp/PageDown = 단계 · Esc = 닫기") };

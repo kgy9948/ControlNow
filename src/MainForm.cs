@@ -19,12 +19,12 @@ namespace ControlNow
         public MainForm() : base(1100, 760)
         {
             Current = this;
-            AddPage("home", "상태", "", BuildHome);
-            AddPage("buttons", "버튼", "", BuildButtons);
-            AddPage("sticks", "스틱 · 트리거", "", BuildSticks);
-            AddPage("macros", "매크로", "", BuildMacros);
-            AddPage("link", "연동", "", BuildLink);
-            AddPage("labs", "실험실", "", BuildLabs);
+            AddPage("home", "상태", "\uE9D9", BuildHome);
+            AddPage("buttons", "버튼", "\uE7FC", BuildButtons);
+            AddPage("sticks", "스틱 · 트리거", "\uE7C2", BuildSticks);
+            AddPage("macros", "매크로", "\uE7C8", BuildMacros);
+            AddPage("link", "연동", "\uE71B", BuildLink);
+            AddPage("labs", "실험실", "\uE9CA", BuildLabs);
             AddSettingsPage();
             ExtraSettings = BuildExtraSettings;
             EnsureTray();
@@ -152,8 +152,8 @@ namespace ControlNow
         /// <summary>동작 고르기: 종류 콤보 + 값(콤보 · 입력). 바꿀 때마다 save("종류:값")</summary>
         static Control ActionPicker(string current, Action<string> save, List<(string id, string label)> deckCache, List<string> macros)
         {
-            var types = Actions.Types;
-            Actions.Split(current, out var ty, out var val);
+            var types = ControlNow.Actions.Types;
+            ControlNow.Actions.Split(current, out var ty, out var val);
             var type = new TCombo(200, types.Select(x => (object)I18n.T(x.label)).ToArray());
             type.SelectedIndex = Math.Max(0, Array.FindIndex(types, x => x.type == ty));
             var holder = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty };
@@ -165,7 +165,7 @@ namespace ControlNow
                 string[] opts = tt.values ?? (tt.type == "macro" ? macros.ToArray() : tt.type == "deck" && deckCache.Count > 0 ? deckCache.Select(d => d.id).ToArray() : null);
                 if (opts != null && opts.Length > 0)
                 {
-                    var labels = opts.Select(o => (object)(tt.type == "deck" ? deckCache.First(d => d.id == o).label : tt.type == "macro" ? o : Actions.ValueLabel(tt.type, o))).ToArray();
+                    var labels = opts.Select(o => (object)(tt.type == "deck" ? deckCache.First(d => d.id == o).label : tt.type == "macro" ? o : ControlNow.Actions.ValueLabel(tt.type, o))).ToArray();
                     var cb = new TCombo(280, labels) { SelectedIndex = Math.Max(0, Array.IndexOf(opts, cur)) };
                     cb.SelectedIndexChanged += (s, e) => Save(tt.type + ":" + opts[Math.Max(0, cb.SelectedIndex)]);
                     holder.Controls.Add(cb);
@@ -360,7 +360,7 @@ namespace ControlNow
                 var a = Macros.All; if (a.ContainsKey(n.Trim())) { Dialogs.Info(this, "같은 이름이 있습니다."); return; }
                 a[n.Trim()] = "key ctrl+c"; if (!_demo) Macros.All = a; RefreshPage();
             };
-            var nc = new TCard(null); Full(nc, L.Row(add, L.Text("만든 매크로는 '버튼' 탭에서 '매크로'로 고르면 버튼에 걸립니다.", true))); f.Controls.Add(nc);
+            var nc = new TCard(null); Full(nc, Actions(add, L.Text("만든 매크로는 '버튼' 탭에서 '매크로'로 고르면 버튼에 걸립니다.", true))); f.Controls.Add(nc);
         }
 
         // ── 연동 ──

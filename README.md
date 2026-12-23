@@ -42,4 +42,6 @@ controlnow labs [restore]         # 실험 기능 상태 · 모두 끄고 바꾼
 `dotnet build ControlNow.csproj -c Release` (.NET Framework 4.8). 엔진 시험: `ControlNow.exe selftest` (컨트롤러 없이 정해 둔 입력으로 확인).
 
 ## English
-ControlNow turns a game controller into a full PC controller: stick mouse and scrolling, clicks, shortcuts, macros, volume and brightness, plus ReNow replay saves and DeckNow deck buttons. A first-run setup wizard (look, startup, controls, integrations, Labs; skippable, reopen from Settings) works with mouse, keyboard or the controller itself. Toggle with the Guide button or Back + Start; it pauses automatically while a full-screen game is in front. MIT License.
+ControlNow turns a game controller into a full PC controller: stick mouse and scrolling, clicks, shortcuts, macros, volume and brightness, plus ReNow replay saves and DeckNow deck buttons. A first-run setup wizard (look, startup, controls, integrations, Labs; skippable, reopen from Settings) works with mouse, keyboard or the controller itself. Toggle with the Guide button or Back + Start; it pauses automatically while a full-screen game is in front. Themes: Auto, Simple light/dark, Light Plus / Dark Plus with palettes you can make and share, and Claude Edition light/dark with its own layout.
+
+MIT License.
