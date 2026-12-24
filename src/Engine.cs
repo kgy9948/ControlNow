@@ -391,8 +391,8 @@ namespace ControlNow
             Enabled = !Enabled;
             if (!Enabled) ReleaseAll();
             if (RumbleOn) XInput.Rumble(0, Enabled ? 120 : 60, Enabled ? (ushort)30000 : (ushort)18000);
-            Kit.Log("ControlNow " + (Enabled ? "켬" : "끔"));
-            Notice?.Invoke(Enabled ? I18n.T("ControlNow 켜짐 — 컨트롤러로 PC 를 조작합니다") : I18n.T("ControlNow 꺼짐 — 컨트롤러가 게임 · 앱에 그대로 갑니다"));
+            Kit.Log("GripOn " + (Enabled ? "켬" : "끔"));
+            Notice?.Invoke(Enabled ? I18n.T("GripOn 켜짐 — 컨트롤러로 PC 를 조작합니다") : I18n.T("GripOn 꺼짐 — 컨트롤러가 게임 · 앱에 그대로 갑니다"));
         }
 
         public void PauseMouse() => _pauseMouseUntil = _now + 3;

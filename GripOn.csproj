@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    ControlNow : 게임 컨트롤러로 PC 를 조작 (마우스 · 키보드 · 매크로 · 스크롤 · 볼륨 · ReNow · DeckNow)
+    GripOn : 게임 컨트롤러로 PC 를 조작 (마우스 · 키보드 · 매크로 · 스크롤 · 볼륨 · Rewynd · TapDeck)
     .NET Framework 4.8 (Windows 10/11 기본 내장) → 런타임 설치 없이 실행.  빌드: dotnet build -c Release
   -->
   <PropertyGroup>
@@ -8,16 +8,16 @@
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <AssemblyName>ControlNow</AssemblyName>
+    <AssemblyName>GripOn</AssemblyName>
     <RootNamespace>ControlNow</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.6.0</Version>
-    <Product>ControlNow</Product>
+    <Version>1.7.0</Version>
+    <Product>GripOn</Product>
     <Company>NAMU.LABS</Company>
-    <AssemblyTitle>ControlNow</AssemblyTitle>
+    <AssemblyTitle>GripOn</AssemblyTitle>
     <Description>Control the whole PC with a game controller</Description>
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>

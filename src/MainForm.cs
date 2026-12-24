@@ -33,7 +33,7 @@ namespace ControlNow
             FormClosed += (s, e) => { _live.Dispose(); if (Engine.Instance != null) Engine.Instance.Notice -= OnNotice; if (Current == this) Current = null; };
         }
 
-        void OnNotice(string msg) { try { if (!Visible && _tray != null) _tray.ShowBalloonTip(2500, "ControlNow", msg, ToolTipIcon.Info); } catch { } }
+        void OnNotice(string msg) { try { if (!Visible && _tray != null) _tray.ShowBalloonTip(2500, "GripOn", msg, ToolTipIcon.Info); } catch { } }
 
         public static void Demo() { _demo = true; }
 
@@ -41,7 +41,7 @@ namespace ControlNow
         void EnsureTray()
         {
             if (_tray != null) return;
-            _tray = new NotifyIcon { Icon = Icon, Text = "ControlNow", Visible = !_demo }; NoFlicker.KeepTrayIcon(_tray);
+            _tray = new NotifyIcon { Icon = Icon, Text = "GripOn", Visible = !_demo }; NoFlicker.KeepTrayIcon(_tray);
             var m = new ContextMenuStrip();
             m.Items.Add(I18n.T("열기"), null, (s, e) => ShowMain());
             m.Items.Add(I18n.T("켜기 · 끄기"), null, (s, e) => Engine.Instance?.Toggle());
@@ -77,7 +77,7 @@ namespace ControlNow
             if (!_exit && !Rebuilding && !DevShot.On && e.CloseReason == CloseReason.UserClosing)
             {
                 e.Cancel = true; Hide();
-                if (!Kit.GetBool("tray.told", false)) { Kit.Set("tray.told", true); _tray.ShowBalloonTip(4000, "ControlNow", I18n.T("알림 영역에서 계속 동작합니다. 끝내려면 아이콘을 오른쪽 클릭하세요."), ToolTipIcon.Info); }
+                if (!Kit.GetBool("tray.told", false)) { Kit.Set("tray.told", true); _tray.ShowBalloonTip(4000, "GripOn", I18n.T("알림 영역에서 계속 동작합니다. 끝내려면 아이콘을 오른쪽 클릭하세요."), ToolTipIcon.Info); }
                 return;
             }
             base.OnFormClosing(e);
@@ -106,7 +106,7 @@ namespace ControlNow
             var eng = Engine.Instance;
             Header(f, "게임 컨트롤러로 PC 조작", "Xbox 컨트롤러(XInput)를 연결하면 바로 마우스 · 키보드처럼 씁니다. DualSense · 스위치 프로는 Steam Input 이나 DS4Windows 로 연결하세요.");
             var c = new TCard("지금");
-            var on = new TCheck("ControlNow 켜기") { Checked = _demo || eng == null || eng.Enabled };
+            var on = new TCheck("GripOn 켜기") { Checked = _demo || eng == null || eng.Enabled };
             on.CheckedChanged += (s, e) => { if (eng != null && eng.Enabled != on.Checked) eng.Toggle(); };
             Row(c, "켜기", L.Stack(on, L.Text("컨트롤러의 가이드(Xbox) 버튼, 또는 Back + Start 를 1초 누르면 켜고 끕니다 (진동으로 알려 줌).", true)));
             var conn = L.Text("");
@@ -130,7 +130,7 @@ namespace ControlNow
             }
             _live.Tick -= LiveTick; _liveAction = Tick; _live.Tick += LiveTick; _live.Start(); Tick();
 
-            var g = new TCard("게임 중 자동 멈춤", "게임에서는 컨트롤러가 게임에 그대로 가야 하므로, 맨 앞 창이 전체 화면 게임이면 ControlNow 가 잠시 멈춥니다.");
+            var g = new TCard("게임 중 자동 멈춤", "게임에서는 컨트롤러가 게임에 그대로 가야 하므로, 맨 앞 창이 전체 화면 게임이면 GripOn 이 잠시 멈춥니다.");
             var ap = new TCheck("전체 화면 게임 · 아래 목록의 프로그램이 앞에 있으면 멈춤") { Checked = Engine.AutoPause };
             ap.CheckedChanged += (s, e) => { if (!_demo) Engine.AutoPause = ap.Checked; };
             Full(g, ap);
@@ -219,7 +219,7 @@ namespace ControlNow
                 cur.Click += (s, e) =>
                 {
                     var last = _lastForeground;
-                    if (last.Length == 0) { Dialogs.Info(this, "ControlNow 창을 열기 전에 앞에 있던 프로그램을 찾지 못했습니다."); return; }
+                    if (last.Length == 0) { Dialogs.Info(this, "GripOn 창을 열기 전에 앞에 있던 프로그램을 찾지 못했습니다."); return; }
                     var list = apps.Text.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
                     if (!list.Any(x => string.Equals(x, last, StringComparison.OrdinalIgnoreCase))) list.Add(last);
                     apps.Text = string.Join(", ", list);
@@ -309,7 +309,7 @@ namespace ControlNow
             Row(m, "데드존", L.Stack(dz, L.Text("스틱을 놓아도 커서가 조금씩 움직이면 올리세요.", true)));
             var pr = new TSlider(5, 90, 320) { Value = (int)Math.Round(Engine.PrecisionFactor * 100), Format = v => v + "%" };
             pr.ValueChanged += (s, e) => { if (!_demo) Engine.PrecisionFactor = pr.Value / 100.0; };
-            Row(m, "정밀 모드 빠르기", L.Stack(pr, L.Text("버튼에 'ControlNow › 정밀 모드'를 걸면, 누르는 동안 커서가 이 비율로 느려집니다 (작은 버튼 · 글자 사이 클릭용).", true)));
+            Row(m, "정밀 모드 빠르기", L.Stack(pr, L.Text("버튼에 'GripOn › 정밀 모드'를 걸면, 누르는 동안 커서가 이 비율로 느려집니다 (작은 버튼 · 글자 사이 클릭용).", true)));
             f.Controls.Add(m);
             var sc = new TCard("스크롤");
             var ss = new TSlider(2, 40, 320) { Value = (int)Engine.ScrollSpeed, Format = v => v.ToString() };
@@ -366,18 +366,18 @@ namespace ControlNow
         // ── 연동 ──
         void BuildLink(FlowLayoutPanel f)
         {
-            Header(f, "연동", "ReNow 로 리플레이를 저장하고, DeckNow 의 덱 버튼을 컨트롤러로 누릅니다.");
-            var rn = new TCard("ReNow", "리플레이 녹화기 — 버튼에 'ReNow › 리플레이 저장'을 걸면 게임 중에도 컨트롤러로 저장합니다");
+            Header(f, "연동", "Rewynd 로 리플레이를 저장하고, TapDeck 의 덱 버튼을 컨트롤러로 누릅니다.");
+            var rn = new TCard("Rewynd", "리플레이 녹화기 — 버튼에 'Rewynd › 리플레이 저장'을 걸면 게임 중에도 컨트롤러로 저장합니다");
             bool rnOk = _demo || Integrations.ReNowAvailable;
-            Full(rn, L.Text(rnOk ? I18n.T("● ReNow 가 켜져 있어 바로 연동됩니다.") : I18n.T("○ ReNow 가 꺼져 있거나 로컬 API 가 꺼져 있습니다 (ReNow › 연동 · 공유)."), !rnOk));
-            var site = new TButton("ReNow 받기", BtnKind.Normal, ""); site.Click += (s, e) => Kit.Open("https://kgy9948.github.io/ReNow/");
+            Full(rn, L.Text(rnOk ? I18n.T("● Rewynd 가 켜져 있어 바로 연동됩니다.") : I18n.T("○ Rewynd 가 꺼져 있거나 로컬 API 가 꺼져 있습니다 (Rewynd › 연동 · 공유)."), !rnOk));
+            var site = new TButton("Rewynd 받기", BtnKind.Normal, ""); site.Click += (s, e) => Kit.Open("https://kgy9948.github.io/Rewynd/");
             Full(rn, L.Row(site));
             f.Controls.Add(rn);
 
-            var dc = new TCard("DeckNow", "PC 컨트롤 덱 — 폰과 같은 방식으로 PIN 을 넣어 연결하면, 덱 버튼을 컨트롤러 버튼에 걸 수 있습니다");
+            var dc = new TCard("TapDeck", "PC 컨트롤 덱 — 폰과 같은 방식으로 PIN 을 넣어 연결하면, 덱 버튼을 컨트롤러 버튼에 걸 수 있습니다");
             bool paired = _demo || Integrations.DeckToken.Length > 0;
             var pin = new TInput(140);
-            var status = L.Text(paired ? I18n.T("● 연결됨") : I18n.T("○ 연결 안 됨 — DeckNow 창의 PIN 6자리를 넣으세요"), !paired);
+            var status = L.Text(paired ? I18n.T("● 연결됨") : I18n.T("○ 연결 안 됨 — TapDeck 창의 PIN 6자리를 넣으세요"), !paired);
             var pairBtn = new TButton(paired ? "다시 연결" : "연결", BtnKind.Primary, "");
             pairBtn.Click += async (s, e) =>
             {
@@ -391,7 +391,7 @@ namespace ControlNow
             Row(dc, "PIN", L.Row(pin, pairBtn));
             Full(dc, status);
             var load = new TButton("덱 버튼 불러오기", BtnKind.Normal, ""); load.Click += async (s, e) => await LoadDeck(status);
-            var open = new TButton("DeckNow 받기", BtnKind.Normal, ""); open.Click += (s, e) => Kit.Open("https://kgy9948.github.io/DeckNow/");
+            var open = new TButton("TapDeck 받기", BtnKind.Normal, ""); open.Click += (s, e) => Kit.Open("https://kgy9948.github.io/TapDeck/");
             Full(dc, L.Row(load, open));
             var cache = _demo ? new List<(string id, string label)> { ("b1", "기본 · 리플레이 저장"), ("b2", "기본 · 마이크 음소거"), ("b3", "기본 · 디스코드") } : DeckCache();
             if (cache.Count > 0) Full(dc, L.Text(I18n.F("불러온 덱 버튼 {0}개: ", cache.Count) + string.Join(" · ", cache.Take(8).Select(x => x.label)) + (cache.Count > 8 ? " …" : ""), true, 900));
@@ -405,7 +405,7 @@ namespace ControlNow
             {
                 var list = await Integrations.DeckButtons();
                 Kit.Set("deck.cache", string.Join("\n", list.Select(x => x.id + "\t" + x.label.Replace("\t", " "))));
-                status.Text = I18n.F("● 덱 버튼 {0}개를 불러왔습니다 — '버튼' 탭에서 'DeckNow 버튼'으로 고르세요", list.Count);
+                status.Text = I18n.F("● 덱 버튼 {0}개를 불러왔습니다 — '버튼' 탭에서 'TapDeck 버튼'으로 고르세요", list.Count);
             }
             catch (Exception ex) { status.Text = ex.Message; }
         }
@@ -414,7 +414,7 @@ namespace ControlNow
         void BuildLabs(FlowLayoutPanel f)
         {
             var t = T.Cur;
-            Header(f, "실험실", "아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 ControlNow 동작에 아무 영향이 없습니다.");
+            Header(f, "실험실", "아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 GripOn 동작에 아무 영향이 없습니다.");
             var warn = new TCard("주의");
             var wl = L.Text(I18n.T(Labs.Warning), false, 640); wl.ForeColor = t.Warn; wl.Font = t.Bold;
             Full(warn, wl);
@@ -492,7 +492,7 @@ namespace ControlNow
             string text = I18n.T("이 실험 기능은 Windows 설정을 바꿉니다. 읽어 보고 켜 주세요.")
                 + "\n\n" + I18n.T("바꾸는 값") + "\n" + Bullets(tw.Changes)
                 + "\n\n" + I18n.T("생길 수 있는 문제") + "\n" + Bullets(tw.Risks)
-                + "\n\n" + I18n.T("되돌리는 법") + "\n" + Bullets(new[] { "이 항목을 끄면 바꾸기 전 값(백업)으로 정확히 되돌립니다.", "'설정 › 실험실 › 모두 되돌리기' 또는 명령 줄 'controlnow labs restore' 로도 되돌립니다.", "ControlNow 를 지우기 전에 먼저 되돌려 주세요." });
+                + "\n\n" + I18n.T("되돌리는 법") + "\n" + Bullets(new[] { "이 항목을 끄면 바꾸기 전 값(백업)으로 정확히 되돌립니다.", "'설정 › 실험실 › 모두 되돌리기' 또는 명령 줄 'gripon labs restore' 로도 되돌립니다.", "GripOn 을 지우기 전에 먼저 되돌려 주세요." });
             string word = I18n.En ? "turn on" : "켭니다";
             return Dialogs.Custom(owner, "⚠ " + I18n.T(tw.Name), text, new[] { I18n.T("이해했고 켭니다"), I18n.T("취소") }, b =>
             {
@@ -524,7 +524,7 @@ namespace ControlNow
         // ── 설정 ──
         void BuildExtraSettings(FlowLayoutPanel f)
         {
-            var c = new TCard("ControlNow");
+            var c = new TCard("GripOn");
             var auto = new TCheck("Windows 에 로그인하면 알림 영역에서 시작") { Checked = AutoRun };
             auto.CheckedChanged += (s, e) => { if (!_demo) AutoRun = auto.Checked; };
             Full(c, auto);
@@ -548,7 +548,7 @@ namespace ControlNow
             Full(fr, L.Row(again));
             f.Controls.Add(fr);
 
-            var lc = new TCard("실험실", "실험 기능을 모두 끄고, 실험 기능이 바꾼 Windows 설정을 원래 값으로 되돌립니다. ControlNow 를 지우기 전에 눌러 주세요.");
+            var lc = new TCard("실험실", "실험 기능을 모두 끄고, 실험 기능이 바꾼 Windows 설정을 원래 값으로 되돌립니다. GripOn 을 지우기 전에 눌러 주세요.");
             Full(lc, RevertAllRow());
             f.Controls.Add(lc);
         }
@@ -556,8 +556,8 @@ namespace ControlNow
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         internal static bool AutoRun
         {
-            get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k?.GetValue("ControlNow") != null; } catch { return false; } }
-            set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) { if (value) k.SetValue("ControlNow", "\"" + Kit.ExePath + "\" --tray"); else k.DeleteValue("ControlNow", false); } } catch (Exception ex) { Kit.Log("자동 실행 설정 실패: " + ex.Message); } }
+            get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k?.GetValue("GripOn") != null || k?.GetValue("ControlNow") != null; } catch { return false; } }
+            set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) { if (value) k.SetValue("GripOn", "\"" + Kit.ExePath + "\" --tray"); else k.DeleteValue("GripOn", false); k.DeleteValue("ControlNow", false);   /* 옛 이름 */ } } catch (Exception ex) { Kit.Log("자동 실행 설정 실패: " + ex.Message); } }
         }
     }
 }

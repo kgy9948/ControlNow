@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0 (2026-12-25) — 새 이름 GripOn (옛 이름 ControlNow) · New name: GripOn (formerly ControlNow)
+- **이름이 GripOn 으로 바뀌었습니다** (옛 이름 ControlNow). 설정과 기록은 그대로 이어집니다. 업데이트하면 바로 가기 이름도 함께 바뀝니다. 명령줄 이름은 `gripon` 이고, `controlnow` 도 계속 됩니다
+- 새 아이콘과 새 시작 애니메이션, 새 포인트 색
+- **업데이트한 뒤 다시 켜기** (설정 › 업데이트): 끄면 새 버전으로 바꾸기만 하고 앱을 다시 열지 않습니다
+- **명령줄**: `gripon status --json` 은 켜져 있는지 · 쉬는 중인지 · 연결된 컨트롤러 · 지금 프로필을 알려 주고, `gripon pause` · `gripon resume` 으로 켜져 있는 앱을 멈추고 다시 하게 할 수 있습니다. `profiles` · `bindings` 도 `--json` 으로 나옵니다
+
+---
+- **The app is now called GripOn** (formerly ControlNow). Your settings and records carry over, and the shortcuts are renamed when you update. The command is now `gripon`; `controlnow` keeps working
+- New icon, new startup animation and a new accent colour
+- **Reopen after updating** (Settings › Updates): when off, it only installs the new version and does not open the app again
+- **Command line**: `gripon status --json` tells whether the app is running or paused, the connected controllers and the current profile; `gripon pause` and `gripon resume` control the running app. `profiles` and `bindings` support `--json` too
+
 ## 1.6.0 (2026-12-24) — 새 테마 네 가지 · Four new themes
 - **라이트 플러스 · 다크 플러스**: 미리 만든 색 묶음을 고르거나 색 · 모서리 · 간격을 바꿔 나만의 팔레트로 저장하고, 코드로 주고받을 수 있습니다 (설정 › 화면)
 - **클로드 에디션 라이트 · 다크**: 컨트롤러 설정을 제목과 조절 항목 두 단으로 나눠, 버튼 배치를 훑어보기 쉽습니다

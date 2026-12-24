@@ -17,11 +17,11 @@ namespace ControlNow
         {
             Kit.Meta = new AppMeta
             {
-                Name = "ControlNow", Repo = "kgy9948/ControlNow", Brand = Color.FromArgb(0x9B, 0x4D, 0xFF),
-                DescKo = "게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · ReNow · DeckNow", DescEn = "Control the PC with a game controller — mouse, keys, macros, volume, ReNow, DeckNow",
+                Name = "GripOn", OldNames = new[] { "ControlNow" }, Repo = "kgy9948/GripOn", Brand = Color.FromArgb(0x51, 0x46, 0xC4), BrandDark = Color.FromArgb(0x92, 0x8C, 0xDA),
+                DescKo = "게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · Rewynd · TapDeck", DescEn = "Control the PC with a game controller — mouse, keys, macros, volume, Rewynd, TapDeck",
                 UpdateKo = "설치하는 몇 초 동안 컨트롤러로 PC 를 조작할 수 없습니다. 마우스나 키보드를 옆에 두세요. 버튼 설정은 그대로입니다.",
                 UpdateEn = "You cannot control the PC with your controller for a few seconds, so keep a mouse or keyboard at hand. Your button mappings are kept.",
-                NeedsAdmin = false, ExtraThemes = false, Cli = true,
+                NeedsAdmin = false, ExtraThemes = false, Cli = true, TrayArg = "--tray",
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
@@ -35,11 +35,36 @@ namespace ControlNow
             try { SysLabs.Reconcile(); } catch (Exception ex) { Kit.Log("실험실 확인 실패: " + ex.Message); }
             Engine.Instance = new Engine(new SendInputSink());
             Engine.Instance.Start();
+            NamuLabs.CmdPipe.Serve("GripOn", q => q.Length == 1 ? Live(q[0]) : null, Kit.Log);
             Kit.RunGui(() => new MainForm());
+            NamuLabs.CmdPipe.Stop();
             Engine.Instance.Stop();
             return 0;
         }
 
+        /// <summary>켜져 있는 ControlNow 가 하는 대답 (뒤 스레드)</summary>
+        static Dictionary<string, object> Live(string what)
+        {
+            var e = Engine.Instance;
+            if (what == "pause" || what == "resume")
+            {
+                bool on = what == "resume"; if (e.Enabled != on) e.Toggle();
+                return NamuLabs.CmdPipe.Ok("paused", !on, "message", I18n.T(on ? "컨트롤러로 다시 PC 를 조작합니다" : "컨트롤러로 PC 를 조작하지 않습니다"));
+            }
+            return what == "status" ? NamuLabs.CmdPipe.Ok("paused", !e.Enabled, "inGame", e.PausedBy.Length > 0, "profile", Engine.ActiveProfile) : null;
+        }
+        /// <summary>창(또는 알림 영역의 앱)이 켜져 있는지</summary>
+        static bool IsOpen()
+        {
+            try { if (!System.Threading.Mutex.TryOpenExisting(@"Local\NAMU.LABS." + Kit.Meta.Name, System.Security.AccessControl.MutexRights.Synchronize, out var m)) return false; m.Dispose(); return true; }
+            catch (UnauthorizedAccessException) { return true; }   // 관리자 권한으로 켜져 있음
+        }
+        /// <summary>안 됨: --json 이면 {"ok":false,…}, 아니면 글</summary>
+        static int Fail(string code, string message, int exit = 1)
+        {
+            if (Cli.Json) Cli.JsonOut(MiniJson.O("ok", false, "error", code, "message", I18n.T(message))); else Cli.Err(message);
+            return exit;
+        }
         static int CliMain(string[] argv)
         {
             Cli.Begin();
@@ -50,26 +75,38 @@ namespace ControlNow
                 switch (cmd)
                 {
                     case "status":
+                        if (Cli.Json)
+                        {
+                            string line = NamuLabs.CmdPipe.Ask("GripOn", new[] { "status" }, 3000, out _, out _); var live = line == null ? null : MiniJson.Parse(line);
+                            Cli.JsonOut(MiniJson.O("ok", true, "version", Kit.Version, "running", live != null || IsOpen(),
+                                "controllers", Enumerable.Range(0, 4).Where(i => XInput.Read(i).Connected).Select(i => { int b = XInput.Battery(i); return (object)MiniJson.O("n", (double)(i + 1), "battery", b < 0 ? null : (object)(double)b); }).ToList(),
+                                "profile", MiniJson.Str(live, "profile") ?? "", "paused", MiniJson.Bool(live, false, "paused"), "inGame", MiniJson.Bool(live, false, "inGame")));
+                            return 0;
+                        }
                         for (int i = 0; i < 4; i++)
                         {
                             var s = XInput.Read(i);
                             Cli.Out(I18n.F("컨트롤러 {0}: {1}", i + 1, s.Connected ? I18n.T("연결됨") + " · " + I18n.T("배터리 ") + BatteryText(XInput.Battery(i)) : I18n.T("없음")));
                         }
                         return 0;
+                    case "pause": case "resume": return NamuLabs.CmdPipe.Run("GripOn", argv, Kit.Version, !I18n.En);
+                    case "update": return Updater.Command(a);
                     case "bindings":
+                        if (Cli.Json) { var bd = new Dictionary<string, object>(); foreach (var p in Engine.Buttons) bd[p.ToString()] = Engine.Binding(p); Cli.JsonOut(MiniJson.O("ok", true, "buttons", bd, "leftStick", Engine.LeftRole, "rightStick", Engine.RightRole)); return 0; }
                         foreach (var p in Engine.Buttons) Cli.Out($"{p,-6} {Engine.Binding(p),-28} {Actions.Describe(Engine.Binding(p))}");
                         Cli.Out($"{I18n.T("왼쪽 스틱")}: {Engine.LeftRole}   {I18n.T("오른쪽 스틱")}: {Engine.RightRole}");
                         return 0;
                     case "bind":
-                        if (a.Count < 2 || !Enum.TryParse(a[0], true, out Pad pad) || !Engine.Buttons.Contains(pad)) { Cli.Err("controlnow bind <A|B|X|Y|LB|RB|LT|RT|Up|Down|Left|Right|Back|Start|LS|RS|Guide> <" + I18n.T("동작") + ">   " + I18n.T("예: key:ctrl+c · mouse:left · macro:이름 · renow:save · deck:b1 · none")); return 2; }
+                        if (a.Count < 2 || !Enum.TryParse(a[0], true, out Pad pad) || !Engine.Buttons.Contains(pad)) { Cli.Err("gripon bind <A|B|X|Y|LB|RB|LT|RT|Up|Down|Left|Right|Back|Start|LS|RS|Guide> <" + I18n.T("동작") + ">   " + I18n.T("예: key:ctrl+c · mouse:left · macro:이름 · renow:save · deck:b1 · none")); return 2; }
                         Engine.SetBinding(pad, a[1]); Cli.Out($"{pad} → {Actions.Describe(a[1])}"); return 0;
                     case "run":
-                        if (a.Count == 0) { Cli.Err("controlnow run <" + I18n.T("동작") + ">"); return 2; }
+                        if (a.Count == 0) { Cli.Err("gripon run <" + I18n.T("동작") + ">"); return 2; }
                         System.Threading.Thread.Sleep(300);
                         Actions.Press(a[0], new SendInputSink(), null); Actions.Release(a[0], new SendInputSink());
                         System.Threading.Thread.Sleep(1500);   // 매크로 · 연동이 끝날 시간
                         return 0;
                     case "profiles":
+                        if (Cli.Json) { Cli.JsonOut(MiniJson.O("ok", true, "count", (double)Engine.Profiles.Count, "names", Engine.Profiles.Select(n => (object)n).ToList())); return 0; }
                         if (Engine.Profiles.Count == 0) { Cli.Out(I18n.T("앱별 프로필이 없습니다 (버튼 탭에서 만듦)")); return 0; }
                         foreach (var n in Engine.Profiles)
                         {
@@ -92,12 +129,12 @@ namespace ControlNow
                         foreach (var t in SysLabs.All) Cli.Out($"{"lab." + t.Id,-22} {(Labs.On(t.Id) ? "on" : "off")}  {(SysLabs.Changed(t) ? I18n.T("(Windows 설정 바뀜 · 원래 값 백업됨)") : "")}  {I18n.T(t.Name)}");
                         return 0;
                     case "selftest": return SelfTest();
-                    case "version": Cli.Out("ControlNow " + Kit.Version); return 0;
+                    case "version": if (Cli.Json) Cli.JsonOut(MiniJson.O("ok", true, "version", Kit.Version)); else Cli.Out("GripOn " + Kit.Version); return 0;
                     case "help": case "-h": case "--help": case "/?": Help(); return 0;
-                    default: Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
+                    default: if (Cli.Json) return Fail("unknown-command", I18n.F("알 수 없는 명령: {0}", cmd), 2); Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
                 }
             }
-            catch (Exception ex) { Cli.Err(ex.GetBaseException().Message); return 1; }
+            catch (Exception ex) { return Fail("failed", ex.GetBaseException().Message); }
         }
 
         public static string BatteryText(int b) => b < 0 ? I18n.T("유선 · 모름") : new[] { I18n.T("비었음"), I18n.T("낮음"), I18n.T("보통"), I18n.T("가득") }[Math.Max(0, Math.Min(3, b))];
@@ -166,7 +203,7 @@ namespace ControlNow
             Check(string.Join("|", ms.Log) == "key 162 down|key 67 down|key 67 up|key 162 up|text 가|mouse right down|mouse right up", "macro steps produce the right input");
             Check(Keys.Combo("ctrl+shift+esc")?.Length == 3 && Keys.Combo("ctrl+nokey") == null && Keys.Vk("f12") == 0x7B, "key names");
             // 🧪 시스템 튜닝: 진짜 값은 읽기만, 바꾸고 되돌리는 것은 시험용 키(HKCU\Software\NowTest\ControlNow)로
-            const string testPath = @"Software\NowTest\ControlNow";
+            const string testPath = @"Software\NowTest\GripOn";
             try
             {
                 Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(testPath, false);
@@ -199,9 +236,11 @@ namespace ControlNow
 
         static void Help()
         {
-            Cli.Out("ControlNow " + Kit.Version + " — " + I18n.T("게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · ReNow · DeckNow"));
+            Cli.Out("GripOn " + Kit.Version + " — " + I18n.T("게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · Rewynd · TapDeck"));
             Cli.Out("");
             Cli.Out("  status                         " + I18n.T("연결된 컨트롤러 · 배터리"));
+            Cli.Out("  pause / resume            " + I18n.T("컨트롤러로 PC 조작 멈추기 · 다시 하기"));
+            Cli.Out("  update [--check]          " + I18n.T("새 버전 확인 · 설치"));
             Cli.Out("  bindings                       " + I18n.T("버튼 배치"));
             Cli.Out("  bind <" + I18n.T("버튼") + "> <" + I18n.T("동작") + ">          " + I18n.T("예: bind Y key:ctrl+z · bind X macro:인사 · bind RB renow:save"));
             Cli.Out("  run <" + I18n.T("동작") + ">                   " + I18n.T("동작을 지금 한 번 (예: run media:mute)"));

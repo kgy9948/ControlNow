@@ -1,4 +1,4 @@
-# ControlNow 영어 표 (한국어 → English)
+# GripOn 영어 표 (한국어 → English)
 상태	Status
 버튼	Buttons
 스틱 · 트리거	Sticks and triggers
@@ -8,7 +8,7 @@
 Xbox 컨트롤러(XInput)를 연결하면 바로 마우스 · 키보드처럼 씁니다. DualSense · 스위치 프로는 Steam Input 이나 DS4Windows 로 연결하세요.	Connect an Xbox controller (XInput) and use it as a mouse and keyboard right away. For DualSense or Switch Pro, use Steam Input or DS4Windows.
 지금	Now
 켜기	On
-ControlNow 켜기	ControlNow on
+GripOn 켜기	GripOn on
 컨트롤러의 가이드(Xbox) 버튼, 또는 Back + Start 를 1초 누르면 켜고 끕니다 (진동으로 알려 줌).	Press the Guide (Xbox) button, or hold Back + Start for 1 s, to turn it on or off (it vibrates).
 컨트롤러	Controller
 입력	Input
@@ -17,7 +17,7 @@ ControlNow 켜기	ControlNow on
 게임 중이라 멈춤 ({0})	Paused for a game ({0})
 꺼짐	Off
 게임 중 자동 멈춤	Pause during games
-게임에서는 컨트롤러가 게임에 그대로 가야 하므로, 맨 앞 창이 전체 화면 게임이면 ControlNow 가 잠시 멈춥니다.	In games the controller should go to the game, so ControlNow pauses while a full-screen game is in front.
+게임에서는 컨트롤러가 게임에 그대로 가야 하므로, 맨 앞 창이 전체 화면 게임이면 GripOn 이 잠시 멈춥니다.	In games the controller should go to the game, so GripOn pauses while a full-screen game is in front.
 전체 화면 게임 · 아래 목록의 프로그램이 앞에 있으면 멈춤	Pause while a full-screen game or a program below is in front
 프로그램 이름	Program names
 쉼표로 구분 (예: eldenring, RocketLeague). 전체 화면이 아닌 게임을 넣으세요. 브라우저 · 동영상 전체 화면은 멈추지 않습니다.	Comma-separated (e.g. eldenring, RocketLeague). Add games that are not full screen. Full-screen browsers and videos don't pause.
@@ -32,7 +32,7 @@ ControlNow 켜기	ControlNow on
 미디어 · 볼륨	Media and volume
 화면 밝기	Brightness
 프로그램 실행	Run program
-DeckNow 버튼	DeckNow button
+TapDeck 버튼	TapDeck button
 모두 기본값으로	Reset all to default
 모든 버튼을 기본 배치로 되돌릴까요?	Reset every button to the default layout?
 되돌리기	Reset
@@ -61,7 +61,7 @@ Windows 설정	Windows Settings
 리플레이 저장	Save replay
 최근 30초 저장	Save last 30 s
 버퍼 켜기 · 끄기	Buffer on/off
-ControlNow 켜기 · 끄기	ControlNow on/off
+GripOn 켜기 · 끄기	GripOn on/off
 스틱 마우스 잠깐 멈춤	Pause stick mouse briefly
 스틱마다 역할과 빠르기를 정합니다.	Set the role and speed of each stick.
 역할	Role
@@ -90,7 +90,7 @@ ControlNow 켜기 · 끄기	ControlNow on/off
 매크로 이름	Macro name
 같은 이름이 있습니다.	That name already exists.
 만든 매크로는 '버튼' 탭에서 '매크로'로 고르면 버튼에 걸립니다.	Assign a macro to a button on the Buttons tab by choosing 'Macro'.
-ReNow 로 리플레이를 저장하고, DeckNow 의 덱 버튼을 컨트롤러로 누릅니다.	Save ReNow replays and press DeckNow deck buttons from the controller.
+Rewynd 로 리플레이를 저장하고, TapDeck 의 덱 버튼을 컨트롤러로 누릅니다.	Save Rewynd replays and press TapDeck deck buttons from the controller.
 연결	Connect
 다시 연결	Reconnect
 연결 중…	Connecting…
@@ -98,22 +98,22 @@ ReNow 로 리플레이를 저장하고, DeckNow 의 덱 버튼을 컨트롤러�
 열기	Open
 켜기 · 끄기	On / off
 끝내기	Quit
-알림 영역에서 계속 동작합니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	ControlNow keeps running in the notification area. Right-click the icon to quit.
+알림 영역에서 계속 동작합니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	GripOn keeps running in the notification area. Right-click the icon to quit.
 Windows 에 로그인하면 알림 영역에서 시작	Start in the notification area when I sign in to Windows
 켜고 끌 때 진동으로 알리기	Vibrate when turning on or off
 관리자 권한으로 다시 시작	Restart as administrator
 관리자로 실행된 창(작업 관리자 · 일부 게임 런처)도 조작하려면.	To control windows running as administrator (Task Manager, some launchers).
 컨트롤러 연결됨	Controller connected
 컨트롤러 연결 끊김	Controller disconnected
-ControlNow 켜짐 — 컨트롤러로 PC 를 조작합니다	ControlNow on — the controller drives the PC
-ControlNow 꺼짐 — 컨트롤러가 게임 · 앱에 그대로 갑니다	ControlNow off — the controller goes to games and apps as usual
-게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · ReNow · DeckNow	Control the PC with a game controller — mouse, keys, macros, volume, ReNow, DeckNow
+GripOn 켜짐 — 컨트롤러로 PC 를 조작합니다	GripOn on — the controller drives the PC
+GripOn 꺼짐 — 컨트롤러가 게임 · 앱에 그대로 갑니다	GripOn off — the controller goes to games and apps as usual
+게임 컨트롤러로 PC 를 조작 — 마우스 · 키 · 매크로 · 볼륨 · Rewynd · TapDeck	Control the PC with a game controller — mouse, keys, macros, volume, Rewynd, TapDeck
 예: enter · ctrl+c · alt+tab · win+d · f5 (꾹 누르면 반복)	e.g. enter · ctrl+c · alt+tab · win+d · f5 (repeats when held)
 누를 때 입력할 글자	Text to type when pressed
 실행할 파일 · 주소	File or address to open
-DeckNow 버튼 id (연동 탭에서 확인)	DeckNow button id (see the Integrations tab)
+TapDeck 버튼 id (연동 탭에서 확인)	TapDeck button id (see the Integrations tab)
 토큰을 받지 못했습니다	No token was received
-DeckNow 에 연결하지 못했습니다 (켜져 있나요?): 	Couldn't connect to DeckNow (is it running?): 
+TapDeck 에 연결하지 못했습니다 (켜져 있나요?): 	Couldn't connect to TapDeck (is it running?): 
 페어링이 풀렸습니다. 다시 연결하세요.	The pairing was removed. Connect again.
 LB (왼쪽 범퍼)	LB (left bumper)
 RB (오른쪽 범퍼)	RB (right bumper)
@@ -130,20 +130,20 @@ RS (오른쪽 스틱 누르기)	RS (right stick click)
 가이드 (Xbox 버튼)	Guide (Xbox button)
 1개 연결됨 · 배터리 보통	1 connected · battery medium
 왼쪽 스틱 = 마우스 · 오른쪽 스틱 = 스크롤 · A = 클릭 · B = 오른쪽 클릭 · X = 지우기 · Y = 화상 키보드 · 방향 = 방향키 · LB/RB = 뒤로/앞으로 · LT/RT = 볼륨 · Back = 작업 보기 · Start = Win 키 · RS = Enter	Left stick = mouse · right stick = scroll · A = click · B = right click · X = backspace · Y = on-screen keyboard · D-pad = arrow keys · LB/RB = back/forward · LT/RT = volume · Back = task view · Start = Win key · RS = Enter
-리플레이 녹화기 — 버튼에 'ReNow › 리플레이 저장'을 걸면 게임 중에도 컨트롤러로 저장합니다	Replay recorder — assign 'ReNow › Save replay' to a button to save from the controller, even in games
-● ReNow 가 켜져 있어 바로 연동됩니다.	● ReNow is running, so it works right away.
-○ ReNow 가 꺼져 있거나 로컬 API 가 꺼져 있습니다 (ReNow › 연동 · 공유).	○ ReNow isn't running or its local API is off (ReNow › Integrations & sharing).
-ReNow 받기	Get ReNow
+리플레이 녹화기 — 버튼에 'Rewynd › 리플레이 저장'을 걸면 게임 중에도 컨트롤러로 저장합니다	Replay recorder — assign 'Rewynd › Save replay' to a button to save from the controller, even in games
+● Rewynd 가 켜져 있어 바로 연동됩니다.	● Rewynd is running, so it works right away.
+○ Rewynd 가 꺼져 있거나 로컬 API 가 꺼져 있습니다 (Rewynd › 연동 · 공유).	○ Rewynd isn't running or its local API is off (Rewynd › Integrations & sharing).
+Rewynd 받기	Get Rewynd
 PC 컨트롤 덱 — 폰과 같은 방식으로 PIN 을 넣어 연결하면, 덱 버튼을 컨트롤러 버튼에 걸 수 있습니다	PC control deck — connect with a PIN, the same way as a phone, and assign deck buttons to controller buttons
 ● 연결됨	● Connected
-○ 연결 안 됨 — DeckNow 창의 PIN 6자리를 넣으세요	○ Not connected — enter the 6-digit PIN from the DeckNow window
+○ 연결 안 됨 — TapDeck 창의 PIN 6자리를 넣으세요	○ Not connected — enter the 6-digit PIN from the TapDeck window
 ● 연결됨 — 덱 버튼을 불러오세요	● Connected — now load the deck buttons
-DeckNow 받기	Get DeckNow
+TapDeck 받기	Get TapDeck
 기본 · 리플레이 저장	Main · Save replay
 기본 · 마이크 음소거	Main · Mute mic
 기본 · 디스코드	Main · Discord
 불러온 덱 버튼 {0}개: 	{0} deck buttons loaded: 
-● 덱 버튼 {0}개를 불러왔습니다 — '버튼' 탭에서 'DeckNow 버튼'으로 고르세요	● Loaded {0} deck buttons — pick them as 'DeckNow button' in the Buttons tab
+● 덱 버튼 {0}개를 불러왔습니다 — '버튼' 탭에서 'TapDeck 버튼'으로 고르세요	● Loaded {0} deck buttons — pick them as 'TapDeck button' in the Buttons tab
 컨트롤러 {0}: {1}	Controller {0}: {1}
 연결됨	connected
 배터리 	battery 
@@ -170,9 +170,9 @@ DeckNow 받기	Get DeckNow
 프로필 이름	Profile name
 고칠 배치	Layout to edit
 쓸 프로그램	Programs
-프로그램 이름을 쉼표로 구분 (예: vlc, chrome). 이 프로그램이 앞에 있으면 이 배치를 쓰고, 전체 화면이어도 자동 멈춤하지 않습니다.	Comma-separated program names (e.g. vlc, chrome). While one of these is in front this layout is used, and ControlNow doesn't auto-pause even in full screen.
+프로그램 이름을 쉼표로 구분 (예: vlc, chrome). 이 프로그램이 앞에 있으면 이 배치를 쓰고, 전체 화면이어도 자동 멈춤하지 않습니다.	Comma-separated program names (e.g. vlc, chrome). While one of these is in front this layout is used, and GripOn doesn't auto-pause even in full screen.
 지금 앞에 있던 프로그램 넣기	Add the program that was in front
-ControlNow 창을 열기 전에 앞에 있던 프로그램을 찾지 못했습니다.	Couldn't find the program that was in front before the ControlNow window.
+GripOn 창을 열기 전에 앞에 있던 프로그램을 찾지 못했습니다.	Couldn't find the program that was in front before the GripOn window.
 프로필 지우기	Delete profile
 '{0}' 프로필을 지울까요?	Delete the '{0}' profile?
 최근 앞 프로그램: {0}	Last program in front: {0}
@@ -184,12 +184,12 @@ ControlNow 창을 열기 전에 앞에 있던 프로그램을 찾지 못했습�
 '{0}' 프로필의 버튼을 모두 기본 배치와 같게 되돌릴까요?	Reset every button in the '{0}' profile to match the default layout?
 튕기기 제스처	Flick gestures
 정밀 모드 빠르기	Precision speed
-버튼에 'ControlNow › 정밀 모드'를 걸면, 누르는 동안 커서가 이 비율로 느려집니다 (작은 버튼 · 글자 사이 클릭용).	Assign 'ControlNow › Precision mode' to a button and the cursor slows to this ratio while it's held (for small buttons and clicking between letters).
+버튼에 'GripOn › 정밀 모드'를 걸면, 누르는 동안 커서가 이 비율로 느려집니다 (작은 버튼 · 글자 사이 클릭용).	Assign 'GripOn › Precision mode' to a button and the cursor slows to this ratio while it's held (for small buttons and clicking between letters).
 무선 컨트롤러 배터리가 부족하면 알리기	Notify when a wireless controller's battery is low
 앱별 프로필이 없습니다 (버튼 탭에서 만듦)	No per-app profiles (create them in the Buttons tab)
 앱별 프로필 (기본 배치와 다른 버튼만)	Per-app profiles (only buttons that differ from the default)
 실험실	Labs
-아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 ControlNow 동작에 아무 영향이 없습니다.	Features still being polished. All are off by default, and while off they don't affect ControlNow at all.
+아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 GripOn 동작에 아무 영향이 없습니다.	Features still being polished. All are off by default, and while off they don't affect GripOn at all.
 주의	Caution
 실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.	Experimental features may be unstable, change, or be removed without notice. Turn them off if something goes wrong.
 실험 기능	Experimental features
@@ -212,11 +212,11 @@ ControlNow 창을 열기 전에 앞에 있던 프로그램을 찾지 못했습�
 시스템 튜닝	System tuning
 Windows 설정을 바꾸는 실험 기능입니다. 켤 때 무엇을 바꾸는지 경고가 나오고, 바꾸기 전 값을 백업해 두었다가 끄면 정확히 되돌립니다.	Experimental features that change Windows settings. Turning one on shows a warning with what it changes; the previous values are backed up and restored exactly when you turn it off.
 가이드 버튼이 Xbox Game Bar 를 열지 않게	Stop the Guide button from opening Xbox Game Bar
-가이드(Xbox) 버튼을 ControlNow 켜기 · 끄기나 다른 동작에 쓸 때 Game Bar 가 같이 열리지 않게 Windows 설정을 바꿉니다.	Changes a Windows setting so Game Bar doesn't also open when you use the Guide (Xbox) button to turn ControlNow on or off or for another action.
+가이드(Xbox) 버튼을 GripOn 켜기 · 끄기나 다른 동작에 쓸 때 Game Bar 가 같이 열리지 않게 Windows 설정을 바꿉니다.	Changes a Windows setting so Game Bar doesn't also open when you use the Guide (Xbox) button to turn GripOn on or off or for another action.
 컨트롤러 가이드 버튼으로 Xbox Game Bar 가 열리지 않습니다 (Win + G 는 그대로).	The controller's Guide button no longer opens Xbox Game Bar (Win + G still works).
 Game Bar 가 이미 떠 있으면 다시 로그인한 뒤 적용될 수 있습니다.	If Game Bar is already running, it may take effect only after you sign in again.
 Windows 포인터 가속 끄기	Turn off Windows pointer acceleration
-Windows 의 '포인터 정확도 높이기'가 ControlNow 의 가속 곡선 위에 한 번 더 걸리지 않게 꺼서, 스틱을 기울인 만큼 커서가 일정하게 움직입니다.	Turns off Windows 'Enhance pointer precision' so it isn't applied on top of ControlNow's own acceleration curve, making the cursor move consistently with how far you tilt the stick.
+Windows 의 '포인터 정확도 높이기'가 GripOn 의 가속 곡선 위에 한 번 더 걸리지 않게 꺼서, 스틱을 기울인 만큼 커서가 일정하게 움직입니다.	Turns off Windows 'Enhance pointer precision' so it isn't applied on top of GripOn's own acceleration curve, making the cursor move consistently with how far you tilt the stick.
 실제 마우스에도 적용되어, 마우스 커서 느낌이 달라집니다 (빠르게 움직여도 덜 멀리 감).	Also applies to your real mouse, so it will feel different (fast movements travel less far).
 마우스 설정 앱의 '포인터 정확도 높이기'가 꺼진 것으로 보입니다.	'Enhance pointer precision' shows as off in the mouse settings.
 USB 선택적 절전 끄기	Turn off USB selective suspend
@@ -233,8 +233,8 @@ USB 선택적 절전 끄기	Turn off USB selective suspend
 생길 수 있는 문제	Possible problems
 되돌리는 법	How to undo
 이 항목을 끄면 바꾸기 전 값(백업)으로 정확히 되돌립니다.	Turning this off restores exactly the values from before (backup).
-'설정 › 실험실 › 모두 되돌리기' 또는 명령 줄 'controlnow labs restore' 로도 되돌립니다.	You can also undo it with 'Settings › Labs › Revert all' or the command line 'controlnow labs restore'.
-ControlNow 를 지우기 전에 먼저 되돌려 주세요.	Please revert it before uninstalling ControlNow.
+'설정 › 실험실 › 모두 되돌리기' 또는 명령 줄 'gripon labs restore' 로도 되돌립니다.	You can also undo it with 'Settings › Labs › Revert all' or the command line 'gripon labs restore'.
+GripOn 을 지우기 전에 먼저 되돌려 주세요.	Please revert it before uninstalling GripOn.
 이해했고 켭니다	I understand, turn on
 위험이 조금 더 큰 항목입니다. 확인하려면 아래 칸에 '{0}' 를 입력하세요.	This one is a bit riskier. To confirm, type '{0}' in the box below.
 모두 되돌리기	Revert all
@@ -243,12 +243,12 @@ ControlNow 를 지우기 전에 먼저 되돌려 주세요.	Please revert it bef
 일부를 되돌리지 못했습니다 (백업은 남아 있음):	Some couldn't be restored (the backup is kept):
 실험 기능이 바꾼 Windows 설정 {0}개 (원래 값 백업됨)	{0} Windows setting(s) changed by experimental features (original values backed up)
 실험 기능이 바꾼 Windows 설정이 없습니다.	No Windows settings changed by experimental features.
-실험 기능을 모두 끄고, 실험 기능이 바꾼 Windows 설정을 원래 값으로 되돌립니다. ControlNow 를 지우기 전에 눌러 주세요.	Turns off all experimental features and restores the Windows settings they changed. Press this before uninstalling ControlNow.
+실험 기능을 모두 끄고, 실험 기능이 바꾼 Windows 설정을 원래 값으로 되돌립니다. GripOn 을 지우기 전에 눌러 주세요.	Turns off all experimental features and restores the Windows settings they changed. Press this before uninstalling GripOn.
 (Windows 설정 바뀜 · 원래 값 백업됨)	(Windows setting changed · original backed up)
 실험 기능 상태 · restore 는 모두 끄고 바꾼 Windows 설정을 원래대로	Experimental feature status · restore turns all off and reverts changed Windows settings
 # 1.3.0 처음 설정 마법사
-ControlNow 처음 설정	ControlNow setup
-ControlNow 에 오신 것을 환영합니다	Welcome to ControlNow
+GripOn 처음 설정	GripOn setup
+GripOn 에 오신 것을 환영합니다	Welcome to GripOn
 게임 컨트롤러로 PC 를 조작하기 전에 몇 가지만 정합니다. 모두 건너뛰어도 되고, 나중에 '설정 › 처음 설정 다시'로 다시 열 수 있습니다.	A few choices before you control the PC with a game controller. You can skip all of them and reopen this later from 'Settings › Run setup again'.
 화면 테마와 언어	Theme and language
 기본은 '자동' — Windows 의 밝은/어두운 모드와 표시 언어를 따라갑니다.	The default is 'Auto' — follows Windows light/dark mode and display language.
@@ -265,11 +265,11 @@ ControlNow 에 오신 것을 환영합니다	Welcome to ControlNow
 뒤로	Back
 건너뛰기	Skip
 시작하기	Get started
-ControlNow 는 알림 영역에서 조용히 돌며 컨트롤러 입력을 마우스 · 키로 바꿉니다.	ControlNow runs quietly in the notification area and turns controller input into mouse and keys.
+GripOn 은 알림 영역에서 조용히 돌며 컨트롤러 입력을 마우스 · 키로 바꿉니다.	GripOn runs quietly in the notification area and turns controller input into mouse and keys.
 Windows 와 함께	With Windows
 업데이트를 자동으로 확인 (하루 한 번)	Check for updates automatically (once a day)
 관리자 권한 (선택)	Administrator rights (optional)
-작업 관리자 · 일부 게임 런처처럼 관리자로 실행된 창은, ControlNow 도 관리자 권한이어야 조작할 수 있습니다.	Windows running as administrator (Task Manager, some game launchers) can only be controlled when ControlNow also runs as administrator.
+작업 관리자 · 일부 게임 런처처럼 관리자로 실행된 창은, GripOn 도 관리자 권한이어야 조작할 수 있습니다.	Windows running as administrator (Task Manager, some game launchers) can only be controlled when GripOn also runs as administrator.
 지금만 해당 (권한 요청 창이 뜹니다). 필요할 때 '설정'에서도 할 수 있습니다.	For this session only (a permission prompt appears). You can also do this later in 'Settings'.
 창을 닫아도 알림 영역에서 계속 동작합니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	Closing the window keeps it running in the notification area. To quit, right-click the icon.
 자주 바꾸는 것만 모았습니다. 버튼마다 할 일 · 매크로 · 앱별 프로필은 메인 창의 '버튼' · '매크로' 탭에서 정합니다.	Only the most-changed options are here. Per-button actions, macros and per-app profiles are in the main window's 'Buttons' and 'Macros' tabs.
@@ -279,8 +279,8 @@ Windows 와 함께	With Windows
 마우스 빠르기 (px/초)	Mouse speed (px/s)
 스틱을 끝까지 밀 때 1초에 움직이는 거리 (기본 1400)	Distance per second with the stick pushed all the way (default 1400)
 전체 화면 게임 · 목록의 프로그램이 앞에 있으면 멈춤	Pause when a full-screen game or a listed program is in front
-Now 시리즈 앱과 이어 씁니다. 없어도 ControlNow 는 그대로 동작하니 건너뛰어도 됩니다.	Works together with other Now apps. ControlNow works fine without them, so you can skip this.
-아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 ControlNow 동작에 아무 영향이 없습니다. 지금 켜지 않아도 메인 창 '실험실'에서 언제든 켤 수 있습니다.	Features still being polished. All are off by default, and while off they don't affect ControlNow at all. You can also turn them on any time from 'Labs' in the main window.
+Now 시리즈 앱과 이어 씁니다. 없어도 GripOn 은 그대로 동작하니 건너뛰어도 됩니다.	Works together with other Now apps. GripOn works fine without them, so you can skip this.
+아직 다듬는 중인 기능입니다. 모두 기본으로 꺼져 있고, 꺼 두면 GripOn 동작에 아무 영향이 없습니다. 지금 켜지 않아도 메인 창 '실험실'에서 언제든 켤 수 있습니다.	Features still being polished. All are off by default, and while off they don't affect GripOn at all. You can also turn them on any time from 'Labs' in the main window.
 준비 끝	All set
 아래처럼 정했습니다. 모두 '설정'과 각 탭에서 언제든 바꿀 수 있고, '설정 › 처음 설정 다시'로 이 마법사를 다시 열 수 있습니다.	Here is what you chose. You can change everything any time in 'Settings' and the other tabs, and reopen this wizard from 'Settings › Run setup again'.
 요약	Summary
@@ -300,3 +300,7 @@ Now 시리즈 앱과 이어 씁니다. 없어도 ControlNow 는 그대로 동작
 처음 설정	First-run setup
 처음 설정 다시	Run setup again
 처음 켰을 때 나온 설정 마법사(모양 · 시작 · 조작 · 연동 · 실험실)를 다시 엽니다. 키보드 · 컨트롤러로도 조작할 수 있습니다.	Reopens the setup wizard from the first start (look, startup, controls, integrations, Labs). Works with keyboard and controller too.
+컨트롤러로 다시 PC 를 조작합니다	The controller controls the PC again
+컨트롤러로 PC 를 조작하지 않습니다	The controller no longer controls the PC
+컨트롤러로 PC 조작 멈추기 · 다시 하기	stop or resume controlling the PC with the controller
+새 버전 확인 · 설치	check for and install a new version

@@ -28,9 +28,9 @@ namespace ControlNow
             ("bright", "화면 밝기", "", new[] { "up", "down" }),
             ("system", "Windows", "", new[] { "osk", "taskview", "desktop", "alttab", "lock", "monoff", "explorer", "settings", "screenshot" }),
             ("app", "프로그램 실행", "실행할 파일 · 주소", null),
-            ("renow", "ReNow", "", new[] { "save", "save30", "toggle" }),
-            ("deck", "DeckNow 버튼", "DeckNow 버튼 id (연동 탭에서 확인)", null),
-            ("control", "ControlNow", "", new[] { "toggle", "pause-mouse", "precision" }),
+            ("renow", "Rewynd", "", new[] { "save", "save30", "toggle" }),
+            ("deck", "TapDeck 버튼", "TapDeck 버튼 id (연동 탭에서 확인)", null),
+            ("control", "GripOn", "", new[] { "toggle", "pause-mouse", "precision" }),
         };
 
         public static string ValueLabel(string type, string v)
@@ -46,7 +46,7 @@ namespace ControlNow
                 case "system:alttab": return I18n.T("창 전환 (Alt+Tab)"); case "system:lock": return I18n.T("PC 잠금"); case "system:monoff": return I18n.T("모니터 끄기");
                 case "system:explorer": return I18n.T("파일 탐색기"); case "system:settings": return I18n.T("Windows 설정"); case "system:screenshot": return I18n.T("화면 캡처 (Win+Shift+S)");
                 case "renow:save": return I18n.T("리플레이 저장"); case "renow:save30": return I18n.T("최근 30초 저장"); case "renow:toggle": return I18n.T("버퍼 켜기 · 끄기");
-                case "control:toggle": return I18n.T("ControlNow 켜기 · 끄기"); case "control:pause-mouse": return I18n.T("스틱 마우스 잠깐 멈춤");
+                case "control:toggle": return I18n.T("GripOn 켜기 · 끄기"); case "control:pause-mouse": return I18n.T("스틱 마우스 잠깐 멈춤");
                 case "control:precision": return I18n.T("정밀 모드 (누르는 동안 커서 느리게)");
             }
             return v;
@@ -224,8 +224,9 @@ namespace ControlNow
         {
             try
             {
-                var f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ReNow", "api.json");
-                if (!File.Exists(f)) return null;
+                // Rewynd 의 옛 이름은 ReNow: 새 폴더 먼저, 없으면 옛 폴더
+                var f = new[] { "Rewynd", "ReNow" }.Select(n => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), n, "api.json")).FirstOrDefault(File.Exists);
+                if (f == null) return null;
                 var o = MiniJson.Parse(File.ReadAllText(f, Encoding.UTF8));
                 return ((int)MiniJson.Num(o, 48200, "port"), MiniJson.Str(o, "key"));
             }
@@ -236,8 +237,8 @@ namespace ControlNow
         public static void ReNow(string what)
         {
             var api = ReNowApi();
-            if (api == null) { Kit.Log("ReNow 가 켜져 있지 않거나 API 가 꺼져 있음"); return; }
-            string path = what == "toggle" ? "/api/buffer?action=toggle" : what == "save30" ? "/api/save?seconds=30&tag=ControlNow" : "/api/save?tag=ControlNow";
+            if (api == null) { Kit.Log("Rewynd 가 켜져 있지 않거나 API 가 꺼져 있음"); return; }
+            string path = what == "toggle" ? "/api/buffer?action=toggle" : what == "save30" ? "/api/save?seconds=30&tag=GripOn" : "/api/save?tag=GripOn";
             Task.Run(async () =>
             {
                 try
@@ -245,10 +246,10 @@ namespace ControlNow
                     using (var req = new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{api.Value.port}{path}"))
                     {
                         req.Headers.Add("X-Api-Key", api.Value.key);
-                        using (var res = await Http.SendAsync(req)) Kit.Log($"ReNow {what}: HTTP {(int)res.StatusCode}");
+                        using (var res = await Http.SendAsync(req)) Kit.Log($"Rewynd {what}: HTTP {(int)res.StatusCode}");
                     }
                 }
-                catch (Exception ex) { Kit.Log("ReNow 연동 실패: " + ex.Message); }
+                catch (Exception ex) { Kit.Log("Rewynd 연동 실패: " + ex.Message); }
             });
         }
 
@@ -274,7 +275,7 @@ namespace ControlNow
         {
             try
             {
-                var body = new StringContent(MiniJson.Write(MiniJson.O("pin", pin.Trim(), "device", "ControlNow (" + Environment.MachineName + ")")), Encoding.UTF8, "application/json");
+                var body = new StringContent(MiniJson.Write(MiniJson.O("pin", pin.Trim(), "device", "GripOn (" + Environment.MachineName + ")")), Encoding.UTF8, "application/json");
                 using (var res = await Http.PostAsync(DeckBase + "/api/pair", body))
                 {
                     var o = MiniJson.Parse(await res.Content.ReadAsStringAsync());
@@ -283,14 +284,14 @@ namespace ControlNow
                     return DeckToken.Length > 0 ? null : I18n.T("토큰을 받지 못했습니다");
                 }
             }
-            catch (Exception ex) { return I18n.T("DeckNow 에 연결하지 못했습니다 (켜져 있나요?): ") + ex.GetBaseException().Message; }
+            catch (Exception ex) { return I18n.T("TapDeck 에 연결하지 못했습니다 (켜져 있나요?): ") + ex.GetBaseException().Message; }
         }
 
         /// <summary>덱 버튼 목록 (id, 페이지 · 이름)</summary>
         public static async Task<List<(string id, string label)>> DeckButtons()
         {
             var list = new List<(string, string)>();
-            using (var req = new HttpRequestMessage(HttpMethod.Get, DeckBase + "/api/deck?device=ControlNow"))
+            using (var req = new HttpRequestMessage(HttpMethod.Get, DeckBase + "/api/deck?device=GripOn"))
             {
                 req.Headers.Add("Authorization", "Bearer " + DeckToken);
                 using (var res = await Http.SendAsync(req))
@@ -311,7 +312,7 @@ namespace ControlNow
 
         public static void Deck(string id)
         {
-            if (string.IsNullOrEmpty(DeckToken) || string.IsNullOrEmpty(id)) { Kit.Log("DeckNow 연동이 안 되어 있음"); return; }
+            if (string.IsNullOrEmpty(DeckToken) || string.IsNullOrEmpty(id)) { Kit.Log("TapDeck 연동이 안 되어 있음"); return; }
             Task.Run(async () =>
             {
                 try
@@ -319,10 +320,10 @@ namespace ControlNow
                     using (var req = new HttpRequestMessage(HttpMethod.Post, DeckBase + "/api/deck/run/" + Uri.EscapeDataString(id)))
                     {
                         req.Headers.Add("Authorization", "Bearer " + DeckToken);
-                        using (var res = await Http.SendAsync(req)) Kit.Log($"DeckNow 버튼 {id}: HTTP {(int)res.StatusCode}");
+                        using (var res = await Http.SendAsync(req)) Kit.Log($"TapDeck 버튼 {id}: HTTP {(int)res.StatusCode}");
                     }
                 }
-                catch (Exception ex) { Kit.Log("DeckNow 연동 실패: " + ex.Message); }
+                catch (Exception ex) { Kit.Log("TapDeck 연동 실패: " + ex.Message); }
             });
         }
     }

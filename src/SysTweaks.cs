@@ -215,7 +215,7 @@ namespace ControlNow
             lock (Lock)
             {
                 if (d.Count == 0) { if (File.Exists(FilePath)) File.Delete(FilePath); return; }
-                var sb = new StringBuilder("# ControlNow 실험실이 바꾼 Windows 설정의 원래 값. 지우지 마세요 — 'ControlNow › 설정 › 실험실 › 모두 되돌리기' 또는 'controlnow labs restore' 로 되돌립니다.\r\n");
+                var sb = new StringBuilder("# GripOn 실험실이 바꾼 Windows 설정의 원래 값. 지우지 마세요 — 'GripOn › 설정 › 실험실 › 모두 되돌리기' 또는 'gripon labs restore' 로 되돌립니다.\r\n");
                 foreach (var kv in d) sb.Append(kv.Key).Append('\t').Append(Convert.ToBase64String(Encoding.UTF8.GetBytes(kv.Value))).Append("\r\n");
                 string tmp = FilePath + ".tmp";
                 File.WriteAllText(tmp, sb.ToString(), Encoding.UTF8);
@@ -229,14 +229,14 @@ namespace ControlNow
         public static readonly SysTweak GameBar = new RegTweak(Registry.CurrentUser, @"Software\Microsoft\GameBar", ("UseNexusForGameBarEnabled", 0, RegistryValueKind.DWord))
         {
             Id = "sysGameBar", Name = "가이드 버튼이 Xbox Game Bar 를 열지 않게",
-            Desc = "가이드(Xbox) 버튼을 ControlNow 켜기 · 끄기나 다른 동작에 쓸 때 Game Bar 가 같이 열리지 않게 Windows 설정을 바꿉니다.",
+            Desc = "가이드(Xbox) 버튼을 GripOn 켜기 · 끄기나 다른 동작에 쓸 때 Game Bar 가 같이 열리지 않게 Windows 설정을 바꿉니다.",
             Changes = new[] { @"HKCU\Software\Microsoft\GameBar › UseNexusForGameBarEnabled = 0 (DWORD)" },
             Risks = new[] { "컨트롤러 가이드 버튼으로 Xbox Game Bar 가 열리지 않습니다 (Win + G 는 그대로).", "Game Bar 가 이미 떠 있으면 다시 로그인한 뒤 적용될 수 있습니다." },
         };
         public static readonly SysTweak MouseAccel = new MouseAccelTweak
         {
             Id = "sysMouseAccel", Name = "Windows 포인터 가속 끄기",
-            Desc = "Windows 의 '포인터 정확도 높이기'가 ControlNow 의 가속 곡선 위에 한 번 더 걸리지 않게 꺼서, 스틱을 기울인 만큼 커서가 일정하게 움직입니다.",
+            Desc = "Windows 의 '포인터 정확도 높이기'가 GripOn 의 가속 곡선 위에 한 번 더 걸리지 않게 꺼서, 스틱을 기울인 만큼 커서가 일정하게 움직입니다.",
             Changes = new[] { @"HKCU\Control Panel\Mouse › MouseSpeed = 0, MouseThreshold1 = 0, MouseThreshold2 = 0", "SystemParametersInfo(SPI_SETMOUSE)" },
             Risks = new[] { "실제 마우스에도 적용되어, 마우스 커서 느낌이 달라집니다 (빠르게 움직여도 덜 멀리 감).", "마우스 설정 앱의 '포인터 정확도 높이기'가 꺼진 것으로 보입니다." },
         };
