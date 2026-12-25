@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.1 (2026-12-25) — 창 크기와 업데이트 고침 · Window size and update fixes
+- GripOn 창을 최소화하거나 최대화했다가 되돌릴 때마다 높이가 늘어나던 문제를 고쳤습니다
+- 앱 안에서 업데이트하면 지금 쓰는 GripOn 이 그 자리에서 바뀝니다. 모든 사용자용으로 폴더를 직접 골라 설치했을 때 사용자 폴더에 하나 더 깔리고 쓰던 것은 옛 버전으로 남던 문제를 고쳤습니다
+
+---
+- The GripOn window no longer gains height each time it comes back from minimised or maximised
+- Updating from inside the app now replaces the GripOn you use. If it was installed for all users in a folder of your choice, a second copy went into your user folder and the one in use stayed old
+
 ## 1.7.0 (2026-12-25) — 새 이름 GripOn (옛 이름 ControlNow) · New name: GripOn (formerly ControlNow)
 - **이름이 GripOn 으로 바뀌었습니다** (옛 이름 ControlNow). 설정과 기록은 그대로 이어집니다. 업데이트하면 바로 가기 이름도 함께 바뀝니다. 명령줄 이름은 `gripon` 이고, `controlnow` 도 계속 됩니다
 - 새 아이콘과 새 시작 애니메이션, 새 포인트 색
